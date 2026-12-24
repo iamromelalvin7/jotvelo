@@ -1,6 +1,7 @@
 import { update } from '@/storage/store';
 
 import { addDays, addMonthClamped, todayLocal } from './dates';
+import { SAMPLE_IDS } from './sample';
 import type { ID, LocalDate } from './types';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -42,5 +43,15 @@ export function toggleHabit(id: ID, date: LocalDate = todayLocal()) {
 export function setMood(date: LocalDate, mood: number) {
   update((w) => {
     w.moods[date] = mood;
+  });
+}
+
+/** Remove only the built-in sample records; anything the user created stays. */
+export function clearSamples() {
+  return update((w) => {
+    for (const k of ['notes', 'journal', 'tasks', 'habits', 'goals'] as const) {
+      (w[k] as { id: string }[]) = (w[k] as { id: string }[]).filter((x) => !SAMPLE_IDS.has(x.id));
+    }
+    w.recentOpened = w.recentOpened.filter((id) => !SAMPLE_IDS.has(id));
   });
 }

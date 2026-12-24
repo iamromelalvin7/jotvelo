@@ -41,3 +41,7 @@ android/
 JOTVELO_Complete_Claude_Build_Package*.md
 reference/
 .playwright-cli/
+# @generated expo skills start
+.agents/skills/expo-sqlite
+.claude/skills/expo-sqlite
+# @generated expo skills end

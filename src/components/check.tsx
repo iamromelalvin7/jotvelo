@@ -10,9 +10,9 @@ export function Check({ done, onToggle, label }: { done: boolean; onToggle: () =
   const t = useTheme();
   return (
     <Press
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: done }}
-      accessibilityLabel={label}
+      role="checkbox"
+      aria-checked={done}
+      aria-label={label}
       haptic={done ? 'light' : 'success'}
       pressedScale={0.88}
       hitSlop={10}

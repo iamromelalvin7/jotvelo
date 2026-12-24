@@ -5,10 +5,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
-import { useWorkspace } from '@/storage/store';
+import { StorageBanner } from '@/components/storage-banner';
+import { createRepository } from '@/storage/repository';
+import { initStore, useStorageStatus, useWorkspace } from '@/storage/store';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
+const ready = initStore(createRepository());
 
 function Navigation() {
   const t = useTheme();
@@ -19,7 +22,7 @@ function Navigation() {
   };
 
   useEffect(() => {
-    SplashScreen.hideAsync();
+    ready.finally(() => SplashScreen.hideAsync());
   }, []);
 
   return (
@@ -42,16 +45,18 @@ function Navigation() {
           }}
         />
       </Stack>
+      <StorageBanner />
     </NavThemeProvider>
   );
 }
 
 export default function RootLayout() {
+  const { phase } = useStorageStatus();
   const theme = useWorkspace((w) => w.theme);
   const accent = useWorkspace((w) => w.mobilePrefs.accent);
   return (
     <ThemeProvider preference={theme} accent={accent}>
-      <Navigation />
+      {phase === 'loading' ? null : <Navigation />}
     </ThemeProvider>
   );
 }

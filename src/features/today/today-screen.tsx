@@ -252,9 +252,9 @@ function Reflection({ mood, today }: { mood?: number; today: string }) {
                 key={face}
                 haptic="selection"
                 pressedScale={0.9}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                accessibilityLabel={moodNames[i]}
+                role="button"
+                aria-selected={selected}
+                aria-label={moodNames[i]}
                 onPress={() => setMood(today, i)}
                 style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: radius.md, borderCurve: 'continuous', backgroundColor: selected ? t.soft : 'transparent' }}>
                 <T kind="body" style={{ fontSize: 28, lineHeight: 34 }}>
