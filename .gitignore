@@ -13,3 +13,7 @@ android/
 !.env.example
 .playwright-artifacts/
 .DS_Store
+
+# Private spec (local only)
+JOTVELO_Complete_Claude_Build_Package*.md
+reference/
