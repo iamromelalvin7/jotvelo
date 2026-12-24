@@ -1,5 +1,3 @@
-import { ComingNext } from '@/components/coming-next';
+import { PlannerScreen } from '@/features/planner/planner-screen';
 
-export default function PlannerScreen() {
-  return <ComingNext what="Planner" />;
-}
+export default PlannerScreen;

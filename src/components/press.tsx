@@ -30,6 +30,7 @@ export function Press({
 }) {
   return (
     <Pressable
+      role="button"
       {...rest}
       onPress={(e) => {
         fire(haptic);
