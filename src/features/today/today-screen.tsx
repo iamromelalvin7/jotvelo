@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Check } from '@/components/check';
 import { Icon, type IconName } from '@/components/icon';
+import { MoodPicker } from '@/components/mood';
 import { Press } from '@/components/press';
 import { Empty, SectionHeader, Separator, Surface, T } from '@/components/ui';
 import { setMood, toggleHabit, toggleTask } from '@/domain/actions';
@@ -19,9 +20,6 @@ import { radius, space } from '@/theme/tokens';
 import { DaySummary } from './day-summary';
 import { HeaderActions } from './header-actions';
 
-export const moodNames = ['Low', 'Meh', 'Okay', 'Good', 'Great'];
-// Mood faces are the one place emoji are used: on iPhone they render in Apple's current emoji set.
-export const moodFaces = ['😞', '😕', '😐', '😊', '😄'];
 
 const quickMap: Record<QuickAction, { icon: IconName; label: string; href: string }> = {
   note: { icon: 'note', label: 'Note', href: '/create' },
@@ -245,28 +243,8 @@ function Reflection({ mood, today }: { mood?: number; today: string }) {
       </View>
       <Surface style={{ padding: 16 }}>
         <T kind="headline">How do you feel?</T>
-        <View style={{ flexDirection: 'row', marginTop: 12, gap: 6 }}>
-          {moodFaces.map((face, i) => {
-            const selected = mood === i;
-            return (
-              <Press
-                key={face}
-                haptic="selection"
-                pressedScale={0.9}
-                role="button"
-                aria-selected={selected}
-                aria-label={moodNames[i]}
-                onPress={() => setMood(today, i)}
-                style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: radius.md, borderCurve: 'continuous', backgroundColor: selected ? t.soft : 'transparent' }}>
-                <T kind="body" style={{ fontSize: 28, lineHeight: 34 }}>
-                  {face}
-                </T>
-                <T kind="caption" color={selected ? 'accent' : 'muted'} style={selected && { fontWeight: '700' }}>
-                  {moodNames[i]}
-                </T>
-              </Press>
-            );
-          })}
+        <View style={{ marginTop: 12 }}>
+          <MoodPicker value={mood} onChange={(i) => setMood(today, i)} />
         </View>
       </Surface>
     </View>

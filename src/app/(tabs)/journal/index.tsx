@@ -1,5 +1,3 @@
-import { ComingNext } from '@/components/coming-next';
+import { JournalScreen } from '@/features/journal/journal-screen';
 
-export default function JournalScreen() {
-  return <ComingNext what="Journal" />;
-}
+export default JournalScreen;

@@ -201,3 +201,14 @@ describe('blankNote', () => {
     expect(n.title).toBe('x');
   });
 });
+
+describe('templates', () => {
+  it('ships 12 built-in templates, each heading followed by a writable paragraph', () => {
+    const { builtInTemplates, journalTemplates } = jest.requireActual('@/domain/templates');
+    expect(builtInTemplates).toHaveLength(12);
+    for (const t of [...builtInTemplates.map((x: { body: string }) => x.body), ...Object.values(journalTemplates)] as string[]) {
+      expect(t).not.toMatch(/<\/h2><h2>/);
+      expect(t.trim().endsWith('</h2>')).toBe(false);
+    }
+  });
+});

@@ -45,6 +45,8 @@ function Navigation() {
         <Stack.Screen name="habits" options={{ ...page, title: 'Habits' }} />
         <Stack.Screen name="settings" options={{ ...page, title: 'Settings' }} />
         <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="entry/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="locked" options={{ ...page, title: 'Locked' }} />
         <Stack.Screen name="note-history/[id]" options={sheetOptions(t, [0.6, 1])} />
         <Stack.Screen name="folders" options={sheetOptions(t, [0.6, 1])} />
         <Stack.Screen name="templates" options={sheetOptions(t, [0.75, 1])} />

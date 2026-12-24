@@ -117,6 +117,7 @@ export function NotesScreen() {
         <View style={{ flexDirection: 'row' }}>
           <IconButton icon="sort" label={`Sort: ${sort}`} onPress={() => showActions('Sort by', SORTS.map((s) => ({ label: s === sort ? `${s} ✓` : s, onPress: () => setSort(s) })))} />
           <IconButton icon="folder" label="Manage folders" onPress={() => router.push('/folders')} />
+          <IconButton icon="lock" label="Locked notes" onPress={() => router.push({ pathname: '/locked', params: { kind: 'note' } })} />
         </View>
       }>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
