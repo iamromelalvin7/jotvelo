@@ -60,7 +60,7 @@ function HabitCard({ h, today }: { h: Habit; today: string; accent: string }) {
   const week = weekCount(h, today);
   const map = heatmap(h, today);
   return (
-    <Surface style={{ padding: 16, gap: 12 }}>
+    <Surface role="group" aria-label={h.title} style={{ padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 40, height: 40, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name={(h.icon as IconName) || 'sparkle'} size={21} color={t.accent} />

@@ -63,13 +63,7 @@ export function filterNotes(w: Workspace, filter: string, query: string, sort: N
     const hay = (n.title + ' ' + plain(n.body) + ' ' + n.tags).toLowerCase();
     return terms.every((t) => hay.includes(t));
   });
-  return list.sort((a, b) =>
-    sort === 'Title'
-      ? a.title.localeCompare(b.title)
-      : sort === 'Oldest'
-        ? a.date.localeCompare(b.date)
-        : Number(b.pinned) - Number(a.pinned) || (b.updated || b.date).localeCompare(a.updated || a.date),
-  );
+  return list.sort((a, b) => (sort === 'Title' ? a.title.localeCompare(b.title) : sort === 'Oldest' ? a.date.localeCompare(b.date) : Number(b.pinned) - Number(a.pinned) || (b.updated || b.date).localeCompare(a.updated || a.date)));
 }
 
 /**
@@ -79,7 +73,12 @@ export function filterNotes(w: Workspace, filter: string, query: string, sort: N
 export function saveNote(draft: Note, opts: { explicit?: boolean; sessionVersioned?: boolean } = {}): { saved: boolean; versioned: boolean } {
   const w = getWorkspace();
   const existing = w.notes.find((n) => n.id === draft.id);
-  const r: Note = { ...draft, title: draft.title.trim() || 'Untitled', body: sanitizeHtml(draft.body), updated: new Date().toISOString() };
+  const r: Note = {
+    ...draft,
+    title: draft.title.trim() || 'Untitled',
+    body: sanitizeHtml(draft.body),
+    updated: new Date().toISOString(),
+  };
   const hasContent = r.title !== 'Untitled' || plain(r.body).trim() || r.files.length || /<img|<input|<table|<hr/i.test(r.body);
   if (!existing && !hasContent && !opts.explicit) return { saved: false, versioned: false };
   if (existing && JSON.stringify({ ...existing, updated: '' }) === JSON.stringify({ ...r, updated: '', versions: existing.versions })) {
@@ -91,7 +90,14 @@ export function saveNote(draft: Note, opts: { explicit?: boolean; sessionVersion
     if (i >= 0) {
       const prev = x.notes[i];
       if (!opts.sessionVersioned && (prev.body !== r.body || prev.title !== r.title)) {
-        r.versions = [...(prev.versions || []), { title: prev.title, body: prev.body, date: prev.updated || prev.date }].slice(-MAX_VERSIONS);
+        r.versions = [
+          ...(prev.versions || []),
+          {
+            title: prev.title,
+            body: prev.body,
+            date: prev.updated || prev.date,
+          },
+        ].slice(-MAX_VERSIONS);
         versioned = true;
       } else r.versions = prev.versions || [];
       x.notes[i] = r;
@@ -209,7 +215,12 @@ export function openDailyNote(today = todayLocal()): ID {
   const existing = w.notes.find((x) => x.daily === today && !x.archived);
   if (existing) return existing.id;
   const n = blankNote(w, {
-    title: formatDate(today, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    title: formatDate(today, {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }),
     body: '<h2>What matters today</h2><p><br></p><h2>Notes and ideas</h2><p><br></p>',
     tags: 'daily',
     daily: today,
@@ -227,9 +238,24 @@ export function quickCapture(kind: 'note' | 'task', title: string, details: stri
   if (!t) return 'Enter a title.';
   update((w) => {
     if (kind === 'task') {
-      w.tasks.unshift({ id: uid(), title: t, desc: details.trim(), date: '', done: false, priority: 'Normal', subtasks: [], status: 'To do' });
+      w.tasks.unshift({
+        id: uid(),
+        title: t,
+        desc: details.trim(),
+        date: '',
+        done: false,
+        priority: 'Normal',
+        subtasks: [],
+        status: 'To do',
+      });
     } else {
-      w.notes.unshift(blankNote(w, { title: t, body: esc(details.trim()).replace(/\n/g, '<br>'), folder: 'Inbox' }));
+      w.notes.unshift(
+        blankNote(w, {
+          title: t,
+          body: esc(details.trim()).replace(/\n/g, '<br>'),
+          folder: 'Inbox',
+        }),
+      );
     }
   });
   return null;
@@ -257,7 +283,16 @@ export function textToTask(title: string, noteId?: ID) {
   if (!t) return null;
   const id = uid();
   update((w) => {
-    w.tasks.unshift({ id, title: t, date: '', priority: 'Normal', done: false, subtasks: [], status: 'To do', note: noteId || '' });
+    w.tasks.unshift({
+      id,
+      title: t,
+      date: '',
+      priority: 'Normal',
+      done: false,
+      subtasks: [],
+      status: 'To do',
+      note: noteId || '',
+    });
   });
   return id;
 }
@@ -366,4 +401,29 @@ export function attachmentError(files: { size?: number }[], name: string, size: 
     return 'Attachments: 750 KB per file, 1.5 MB per note.';
   }
   return null;
+}
+
+/** Notes that link to this one (backlinks), excluding trashed notes. */
+export const backlinks = (notes: Note[], id: string) => notes.filter((n) => n.id !== id && !n.deletedAt && n.links.includes(id));
+
+/** A standalone printable HTML document for a note (Print / PDF). The body is already sanitized. */
+export function notePrintHtml(n: Note) {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(n.title || 'Untitled')}</title><style>
+body{font:12pt/1.55 -apple-system,system-ui,sans-serif;color:#14213D;margin:48px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2}h1.title{font-size:26pt;margin:0 0 4px}
+.meta{color:#6B7280;font-size:10pt;margin-bottom:24px}img{max-width:100%}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px}
+blockquote{border-left:3px solid #14213D;margin:0;padding-left:12px;color:#555}
+</style></head><body><h1 class="title">${esc(n.title || 'Untitled')}</h1>
+<div class="meta">${esc(n.folder)} · ${esc(n.date)}${
+    n.tags
+      ? ' · ' +
+        esc(
+          tagList(n)
+            .map((t) => '#' + t)
+            .join(' '),
+        )
+      : ''
+  }</div>${n.body}</body></html>`;
 }

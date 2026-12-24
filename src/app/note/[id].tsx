@@ -10,37 +10,36 @@ import { Press } from '@/components/press';
 import { TopBar, goBack } from '@/components/top-bar';
 import { T } from '@/components/ui';
 import { formatDate } from '@/domain/dates';
-import {
-  archiveNote,
-  attachmentError,
-  blankNote,
-  markOpened,
-  markdownToHtml,
-  NOTE_COLORS,
-  noteToMarkdown,
-  safeFilename,
-  saveNote,
-  tagList,
-  textToTask,
-  trashNote,
-  wordCount,
-} from '@/domain/notes';
+import { archiveNote, attachmentError, blankNote, markOpened, markdownToHtml, NOTE_COLORS, noteToMarkdown, safeFilename, saveNote, tagList, textToTask, trashNote, wordCount, backlinks, notePrintHtml } from '@/domain/notes';
 import { addCustomTemplate, builtInTemplates } from '@/domain/templates';
 import type { Note } from '@/domain/types';
 import { EditorToolbar } from '@/features/editor/toolbar';
 import type { EditorHandle, EditorState } from '@/features/editor/bridge';
 import { RichEditor } from '@/features/editor/rich-editor';
 import { exportDataUrl, exportFile, pickFile } from '@/lib/files';
+import { VoiceRecorder } from '@/features/notes/voice-recorder';
+import { printHtml } from '@/lib/print';
 import { getWorkspace, useStorageStatus, useWorkspace } from '@/storage/store';
 import { useTheme } from '@/theme/theme';
 import { radius } from '@/theme/tokens';
 
-const colorLabel: Record<string, string> = { plain: 'Plain', sage: 'Sage', sand: 'Sand', rose: 'Rose', blue: 'Blue' };
+const colorLabel: Record<string, string> = {
+  plain: 'Plain',
+  sage: 'Sage',
+  sand: 'Sand',
+  rose: 'Rose',
+  blue: 'Blue',
+};
 
 export default function NoteEditor() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ id: string; folder?: string; template?: string; custom?: string }>();
+  const params = useLocalSearchParams<{
+    id: string;
+    folder?: string;
+    template?: string;
+    custom?: string;
+  }>();
   const { saveError } = useStorageStatus();
   const folders = useWorkspace((w) => w.folders);
   const allNotes = useWorkspace((w) => w.notes);
@@ -63,14 +62,22 @@ export default function NoteEditor() {
   const [fmt, setFmt] = useState<EditorState | null>(null);
   const [selection, setSelection] = useState('');
   const [status, setStatus] = useState<'idle' | 'saved'>('idle');
-  const [find, setFind] = useState<{ q: string; r: string; count: number } | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [find, setFind] = useState<{
+    q: string;
+    r: string;
+    count: number;
+  } | null>(null);
 
   const dirty = useRef(!!params.template || params.custom != null);
   const save = () => {
     clearTimeout(timer.current);
     if (!dirty.current) return; // nothing typed since the last save: never overwrite newer data
     dirty.current = false;
-    const r = saveNote(draftRef.current, { sessionVersioned: versioned.current, explicit: !!params.template || params.custom != null });
+    const r = saveNote(draftRef.current, {
+      sessionVersioned: versioned.current,
+      explicit: !!params.template || params.custom != null,
+    });
     if (r.versioned) versioned.current = true;
     if (r.saved) setStatus('saved');
   };
@@ -88,9 +95,23 @@ export default function NoteEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const colors = useMemo(() => ({ bg: t.bg, text: t.text, muted: t.textMuted, accent: t.accent, line: t.line, fill: t.fill, soft: t.soft }), [t]);
+  const colors = useMemo(
+    () => ({
+      bg: t.bg,
+      text: t.text,
+      muted: t.textMuted,
+      accent: t.accent,
+      line: t.line,
+      fill: t.fill,
+      soft: t.soft,
+    }),
+    [t],
+  );
   const counts = wordCount(draft.body);
   const linked = draft.links.map((id) => allNotes.find((n) => n.id === id)).filter((n): n is Note => !!n);
+  const linkedHere = backlinks(allNotes, draft.id).filter((n) => !draft.links.includes(n.id));
+  const projects = useWorkspace((w) => w.projects);
+  const project = projects.find((p) => p.id === draft.project);
 
   const attach = async () => {
     try {
@@ -98,7 +119,17 @@ export default function NoteEditor() {
       if (!f) return;
       const err = attachmentError(draft.files, f.name, f.size);
       if (err) return notify('Could not attach', err);
-      edit({ files: [...draft.files, { name: f.name, type: f.mimeType, size: f.size, data: await f.dataUrl() }] });
+      edit({
+        files: [
+          ...draft.files,
+          {
+            name: f.name,
+            type: f.mimeType,
+            size: f.size,
+            data: await f.dataUrl(),
+          },
+        ],
+      });
     } catch (e) {
       notify('Could not attach', e instanceof Error ? e.message : undefined);
     }
@@ -106,12 +137,42 @@ export default function NoteEditor() {
 
   const menu = () =>
     showActions(draft.title || 'Note', [
-      { label: draft.pinned ? 'Unpin' : 'Pin', onPress: () => edit({ pinned: !draft.pinned }) },
-      { label: 'Find and replace', onPress: () => setFind({ q: '', r: '', count: 0 }) },
-      { label: 'Move to folder', onPress: () => showActions('Move to', folders.map((f) => ({ label: f === draft.folder ? `${f} ✓` : f, onPress: () => edit({ folder: f }) }))) },
-      { label: 'Tags', onPress: () => promptText('Tags (comma separated)', draft.tags, (v) => edit({ tags: tagList({ tags: v }).join(', ') })) },
-      { label: 'Colour', onPress: () => showActions('Card colour', NOTE_COLORS.map((c) => ({ label: colorLabel[c], onPress: () => edit({ color: c }) }))) },
+      {
+        label: draft.pinned ? 'Unpin' : 'Pin',
+        onPress: () => edit({ pinned: !draft.pinned }),
+      },
+      {
+        label: 'Find and replace',
+        onPress: () => setFind({ q: '', r: '', count: 0 }),
+      },
+      {
+        label: 'Move to folder',
+        onPress: () =>
+          showActions(
+            'Move to',
+            folders.map((f) => ({
+              label: f === draft.folder ? `${f} ✓` : f,
+              onPress: () => edit({ folder: f }),
+            })),
+          ),
+      },
+      {
+        label: 'Tags',
+        onPress: () => promptText('Tags (comma separated)', draft.tags, (v) => edit({ tags: tagList({ tags: v }).join(', ') })),
+      },
+      {
+        label: 'Colour',
+        onPress: () =>
+          showActions(
+            'Card colour',
+            NOTE_COLORS.map((c) => ({
+              label: colorLabel[c],
+              onPress: () => edit({ color: c }),
+            })),
+          ),
+      },
       { label: 'Attach file', onPress: attach },
+      { label: 'Record voice clip', onPress: () => setRecording(true) },
       {
         label: 'Link a note',
         onPress: () =>
@@ -120,7 +181,10 @@ export default function NoteEditor() {
             allNotes
               .filter((n) => n.id !== draft.id && !draft.links.includes(n.id) && !n.archived)
               .slice(0, 12)
-              .map((n) => ({ label: n.title || 'Untitled', onPress: () => edit({ links: [...draft.links, n.id] }) })),
+              .map((n) => ({
+                label: n.title || 'Untitled',
+                onPress: () => edit({ links: [...draft.links, n.id] }),
+              })),
           ),
       },
       ...(selection
@@ -135,8 +199,37 @@ export default function NoteEditor() {
             },
           ]
         : []),
-      { label: 'Insert Markdown', onPress: () => promptText('Paste Markdown', '', (v) => v.trim() && editor.current?.exec('insertHtml', markdownToHtml(v))) },
-      { label: 'Export Markdown', onPress: () => exportFile(safeFilename(draft.title) + '.md', noteToMarkdown(draft), 'text/markdown').catch((e) => notify('Export failed', String(e?.message ?? e))) },
+      {
+        label: 'Insert Markdown',
+        onPress: () => promptText('Paste Markdown', '', (v) => v.trim() && editor.current?.exec('insertHtml', markdownToHtml(v))),
+      },
+      {
+        label: 'Project',
+        onPress: () =>
+          showActions('Link to project', [
+            ...projects.map((p) => ({
+              label: p.id === draft.project ? `${p.title} ✓` : p.title,
+              onPress: () => edit({ project: p.id }),
+            })),
+            ...(draft.project
+              ? [
+                  {
+                    label: 'No project',
+                    destructive: true,
+                    onPress: () => edit({ project: undefined }),
+                  },
+                ]
+              : []),
+          ]),
+      },
+      {
+        label: 'Print or save as PDF',
+        onPress: () => printHtml(notePrintHtml(draft)).catch((e) => notify('Print failed', String(e?.message ?? e))),
+      },
+      {
+        label: 'Export Markdown',
+        onPress: () => exportFile(safeFilename(draft.title) + '.md', noteToMarkdown(draft), 'text/markdown').catch((e) => notify('Export failed', String(e?.message ?? e))),
+      },
       {
         label: 'Share as page',
         onPress: () =>
@@ -150,7 +243,10 @@ export default function NoteEditor() {
         label: 'Version history',
         onPress: () => {
           save();
-          router.push({ pathname: '/note-history/[id]', params: { id: draft.id } });
+          router.push({
+            pathname: '/note-history/[id]',
+            params: { id: draft.id },
+          });
         },
       },
       {
@@ -211,13 +307,36 @@ export default function NoteEditor() {
           placeholderTextColor={t.textMuted}
           returnKeyType="next"
           onSubmitEditing={() => editor.current?.focus()}
-          style={{ fontFamily: 'Georgia', fontSize: 30, lineHeight: 36, letterSpacing: -0.6, color: t.text, paddingVertical: 4 }}
+          style={{
+            fontFamily: 'Georgia',
+            fontSize: 30,
+            lineHeight: 36,
+            letterSpacing: -0.6,
+            color: t.text,
+            paddingVertical: 4,
+          }}
         />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
           <Press
             aria-label={`Folder ${draft.folder}`}
-            onPress={() => showActions('Move to', folders.map((f) => ({ label: f, onPress: () => edit({ folder: f }) })))}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.soft, paddingHorizontal: 10, minHeight: 30, borderRadius: radius.pill }}>
+            onPress={() =>
+              showActions(
+                'Move to',
+                folders.map((f) => ({
+                  label: f,
+                  onPress: () => edit({ folder: f }),
+                })),
+              )
+            }
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 5,
+              backgroundColor: t.soft,
+              paddingHorizontal: 10,
+              minHeight: 30,
+              borderRadius: radius.pill,
+            }}>
             <Icon name="folder" size={14} color={t.accent} />
             <T kind="footnote" color="accent" style={{ fontWeight: '600' }}>
               {draft.folder}
@@ -229,14 +348,58 @@ export default function NoteEditor() {
             </T>
           ))}
           <T kind="footnote" color="muted">
-            {formatDate(draft.date, { month: 'short', day: 'numeric', year: 'numeric' })} · {counts.words} words · {counts.chars} characters
+            {formatDate(draft.date, {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}{' '}
+            · {counts.words} words · {counts.chars} characters
           </T>
         </ScrollView>
-        {(linked.length > 0 || draft.files.length > 0) && (
+        {(linked.length > 0 || linkedHere.length > 0 || draft.files.length > 0 || project) && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
             {linked.map((n) => (
-              <Chip key={n.id} icon="link" label={n.title || 'Untitled'} onPress={() => showActions(n.title, [{ label: 'Open note', onPress: () => (save(), router.push({ pathname: '/note/[id]', params: { id: n.id } })) }, { label: 'Remove link', destructive: true, onPress: () => edit({ links: draft.links.filter((x) => x !== n.id) }) }])} />
+              <Chip
+                key={n.id}
+                icon="link"
+                label={n.title || 'Untitled'}
+                onPress={() =>
+                  showActions(n.title, [
+                    {
+                      label: 'Open note',
+                      onPress: () => (
+                        save(),
+                        router.push({
+                          pathname: '/note/[id]',
+                          params: { id: n.id },
+                        })
+                      ),
+                    },
+                    {
+                      label: 'Remove link',
+                      destructive: true,
+                      onPress: () => edit({ links: draft.links.filter((x) => x !== n.id) }),
+                    },
+                  ])
+                }
+              />
             ))}
+            {linkedHere.map((n) => (
+              <Chip key={'b' + n.id} icon="link" label={`← ${n.title || 'Untitled'}`} onPress={() => (save(), router.push({ pathname: '/note/[id]', params: { id: n.id } }))} />
+            ))}
+            {project && (
+              <Chip
+                icon="board"
+                label={project.title}
+                onPress={() => (
+                  save(),
+                  router.push({
+                    pathname: '/project/[id]',
+                    params: { id: project.id },
+                  })
+                )}
+              />
+            )}
             {draft.files.map((f, i) => (
               <Chip
                 key={f.name + i}
@@ -244,14 +407,40 @@ export default function NoteEditor() {
                 label={f.name}
                 onPress={() =>
                   showActions(f.name, [
-                    { label: 'Save a copy', onPress: () => exportDataUrl(f.name, f.data).catch((e) => notify('Could not open', String(e?.message ?? e))) },
-                    ...(f.annotations?.length ? [{ label: `View ${f.annotations.length} page notes`, onPress: () => notify(f.name, f.annotations!.map((a) => `p.${a.page}: ${a.text}`).join('\n')) }] : []),
-                    { label: 'Remove', destructive: true, onPress: () => edit({ files: draft.files.filter((_, j) => j !== i) }) },
+                    {
+                      label: 'Save a copy',
+                      onPress: () => exportDataUrl(f.name, f.data).catch((e) => notify('Could not open', String(e?.message ?? e))),
+                    },
+                    ...(f.annotations?.length
+                      ? [
+                          {
+                            label: `View ${f.annotations.length} page notes`,
+                            onPress: () => notify(f.name, f.annotations!.map((a) => `p.${a.page}: ${a.text}`).join('\n')),
+                          },
+                        ]
+                      : []),
+                    {
+                      label: 'Remove',
+                      destructive: true,
+                      onPress: () => edit({ files: draft.files.filter((_, j) => j !== i) }),
+                    },
                   ])
                 }
               />
             ))}
           </ScrollView>
+        )}
+        {recording && (
+          <VoiceRecorder
+            onDone={(a) => {
+              setRecording(false);
+              const err = attachmentError(draft.files, a.name, a.size ?? 0);
+              if (err) return notify('Could not attach', err);
+              edit({ files: [...draft.files, a] });
+              toast('Voice clip attached');
+            }}
+            onCancel={() => setRecording(false)}
+          />
         )}
         {find && (
           <View style={{ gap: 8, paddingVertical: 6 }}>
@@ -268,12 +457,26 @@ export default function NoteEditor() {
               <View style={{ flex: 1 }}>
                 <Field placeholder="Replace with" value={find.r} onChangeText={(r) => setFind({ ...find, r })} />
               </View>
-              <Press disabled={!find.q} onPress={() => editor.current?.find(find.q, find.r, false)} style={{ paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' }}>
+              <Press
+                disabled={!find.q}
+                onPress={() => editor.current?.find(find.q, find.r, false)}
+                style={{
+                  paddingHorizontal: 8,
+                  minHeight: 44,
+                  justifyContent: 'center',
+                }}>
                 <T kind="callout" color="accent" style={{ fontWeight: '600' }}>
                   Replace
                 </T>
               </Press>
-              <Press disabled={!find.q} onPress={() => editor.current?.find(find.q, find.r, true)} style={{ paddingHorizontal: 8, minHeight: 44, justifyContent: 'center' }}>
+              <Press
+                disabled={!find.q}
+                onPress={() => editor.current?.find(find.q, find.r, true)}
+                style={{
+                  paddingHorizontal: 8,
+                  minHeight: 44,
+                  justifyContent: 'center',
+                }}>
                 <T kind="callout" color="accent" style={{ fontWeight: '600' }}>
                   All
                 </T>
@@ -301,10 +504,24 @@ export default function NoteEditor() {
   );
 }
 
-function Chip({ icon, label, onPress }: { icon: 'link' | 'mic' | 'image' | 'paperclip'; label: string; onPress: () => void }) {
+function Chip({ icon, label, onPress }: { icon: 'link' | 'mic' | 'image' | 'paperclip' | 'board'; label: string; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Press onPress={onPress} aria-label={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface, borderWidth: 0.5, borderColor: t.line, borderRadius: radius.pill, paddingHorizontal: 12, minHeight: 32, maxWidth: 220 }}>
+    <Press
+      onPress={onPress}
+      aria-label={label}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: t.surface,
+        borderWidth: 0.5,
+        borderColor: t.line,
+        borderRadius: radius.pill,
+        paddingHorizontal: 12,
+        minHeight: 32,
+        maxWidth: 220,
+      }}>
       <Icon name={icon} size={14} color={t.accent} />
       <T kind="footnote" numberOfLines={1}>
         {label}

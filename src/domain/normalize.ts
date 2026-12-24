@@ -78,7 +78,8 @@ function normalizePrefs(old: unknown): Prefs {
   if (!Array.isArray(o.sections)) p.sections = [...defaults.sections];
   p.quick = [...new Set(arr<QuickAction>(o.quick).filter((x) => QUICK.includes(x)))].slice(0, 4);
   if (!p.quick.length) p.quick = [...defaults.quick];
-  p.hidden = [];
+  // The prototype cleared this on every load; the spec (§9.B) requires preferences to survive a refresh.
+  p.hidden = [...new Set(arr<HomeSection>(o.hidden).filter((x) => SECTIONS.includes(x)))];
   if (!o.jotveloPalette) {
     p.accent = 'Midnight';
     p.jotveloPalette = true;

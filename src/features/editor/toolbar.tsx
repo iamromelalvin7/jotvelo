@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { IconButton } from '@/components/forms';
 import { Glass } from '@/components/glass';
@@ -17,7 +17,40 @@ type Item = { icon: IconName; label: string; run: () => void; active?: boolean }
 export function EditorToolbar({ editor, state, onFind, onDone }: { editor: RefObject<EditorHandle | null>; state: EditorState | null; onFind?: () => void; onDone?: () => void }) {
   const t = useTheme();
   const exec = (c: EditorCommand, a?: unknown) => () => editor.current?.exec(c, a);
+  const addImage = async (source: 'library' | 'camera') => {
+    try {
+      const url = await pickImage(source);
+      if (!url) return;
+      if (url.length * 0.75 > MAX_IMAGE_BYTES) return notify('Image too large', 'Images can be up to 1.5 MB.');
+      editor.current?.exec('image', url);
+    } catch (e) {
+      notify('Could not add image', e instanceof Error ? e.message : undefined);
+    }
+  };
+  const imageMenu = () =>
+    Platform.OS === 'web'
+      ? addImage('library')
+      : showActions('Add image', [
+          { label: 'Photo library', onPress: () => addImage('library') },
+          { label: 'Take photo', onPress: () => addImage('camera') },
+        ]);
+  const blockMenu = () =>
+    showActions('Add block', [
+      { label: 'Text', onPress: exec('paragraph') },
+      { label: 'Heading', onPress: exec('h2') },
+      { label: 'Bulleted list', onPress: exec('ul') },
+      { label: 'Numbered list', onPress: exec('ol') },
+      { label: 'Checklist', onPress: exec('checkbox') },
+      { label: 'Quote', onPress: exec('quote') },
+      { label: 'Table', onPress: exec('table') },
+      { label: 'Collapsible section', onPress: exec('toggle') },
+      { label: 'Code block', onPress: exec('code') },
+      { label: 'Divider', onPress: exec('hr') },
+      { label: 'Image', onPress: imageMenu },
+      { label: 'Drawing', onPress: exec('draw') },
+    ]);
   const items: Item[] = [
+    { icon: 'plus', label: 'Add block', run: blockMenu },
     { icon: 'undo', label: 'Undo', run: exec('undo') },
     { icon: 'redo', label: 'Redo', run: exec('redo') },
     'sep',
@@ -45,20 +78,8 @@ export function EditorToolbar({ editor, state, onFind, onDone }: { editor: RefOb
     { icon: 'table', label: 'Table', run: exec('table') },
     { icon: 'toggle', label: 'Toggle', run: exec('toggle') },
     { icon: 'divider', label: 'Divider', run: exec('hr') },
-    {
-      icon: 'image',
-      label: 'Image',
-      run: async () => {
-        try {
-          const url = await pickImage();
-          if (!url) return;
-          if (url.length * 0.75 > MAX_IMAGE_BYTES) return notify('Image too large', 'Images can be up to 1.5 MB.');
-          editor.current?.exec('image', url);
-        } catch (e) {
-          notify('Could not add image', e instanceof Error ? e.message : undefined);
-        }
-      },
-    },
+    { icon: 'image', label: 'Image', run: imageMenu },
+    { icon: 'pencil', label: 'Draw', run: exec('draw') },
     {
       icon: 'link',
       label: 'Link',
@@ -68,6 +89,9 @@ export function EditorToolbar({ editor, state, onFind, onDone }: { editor: RefOb
           editor.current?.exec('link', { url: url.trim() });
         }),
     },
+    'sep',
+    { icon: 'arrowUp', label: 'Move block up', run: exec('moveUp') },
+    { icon: 'arrowDown', label: 'Move block down', run: exec('moveDown') },
     ...(onFind ? [{ icon: 'search' as const, label: 'Find and replace', run: onFind }] : []),
   ];
   return (

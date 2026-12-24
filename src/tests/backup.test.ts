@@ -1,3 +1,4 @@
+import { normalizeWorkspace } from '@/domain/normalize';
 import { BackupError, exportWorkspace, parseBackup } from '@/domain/backup';
 import { sampleWorkspace } from '@/domain/sample';
 import { memoryRepository } from '@/storage/diff';
@@ -78,5 +79,13 @@ describe('habit icons', () => {
     ];
     const r = parseBackup(JSON.stringify(w), TODAY);
     expect(r.habits.map((h) => h.icon)).toEqual(['leaf', 'drop', 'sparkle', 'music']);
+  });
+});
+
+describe('preferences survive a reload', () => {
+  it('keeps hidden Today sections (valid ones only)', () => {
+    const w = normalizeWorkspace({ mobilePrefs: { hidden: ['habits', 'bogus', 'habits'], jotveloPalette: true, accent: 'Ocean' } }, '2026-12-24');
+    expect(w.mobilePrefs.hidden).toEqual(['habits']);
+    expect(w.mobilePrefs.accent).toBe('Ocean');
   });
 });

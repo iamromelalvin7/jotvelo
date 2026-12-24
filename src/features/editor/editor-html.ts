@@ -37,9 +37,18 @@ details{background:${c.fill};border-radius:12px;padding:10px 12px;margin:.5em 0}
 summary{font-weight:600;cursor:pointer}
 input[type=checkbox]{width:20px;height:20px;margin:0 8px 0 0;vertical-align:-4px;accent-color:${c.accent}}
 mark.jv-find{background:#ffd76a;color:#14213D;border-radius:3px}
+#draw{position:fixed;inset:0;z-index:9;background:${c.bg};display:none;flex-direction:column;touch-action:none}
+#draw canvas{flex:1;width:100%;background:#fff;touch-action:none;border-top:1px solid ${c.line};border-bottom:1px solid ${c.line}}
+#draw .bar{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+#draw button{font:600 15px -apple-system,system-ui,sans-serif;border:0;border-radius:999px;padding:9px 14px;background:${c.fill};color:${c.text};min-height:40px}
+#draw button.primary{background:${c.accent};color:#fff}
+#draw .sw{width:30px;height:30px;min-height:30px;padding:0;border:3px solid transparent}
+#draw .sw.on{border-color:${c.accent}}
+#draw .grow{flex:1}
 ::selection{background:${c.soft}}
 </style></head><body>
 <div id="ed" contenteditable="true" data-ph="${placeholder.replace(/"/g, '&quot;')}" autocapitalize="sentences" spellcheck="true"></div>
+<div id="draw" role="dialog" aria-label="Drawing"><div class="bar"><button data-a="close">Close</button><span class="grow"></span><button data-a="undo">Undo</button><button data-a="clear">Clear</button><button data-a="insert" class="primary">Insert</button></div><canvas aria-label="Drawing canvas"></canvas><div class="bar" id="draw-tools"></div></div>
 <script>
 (function(){
 var ed=document.getElementById('ed'),timer=null;
@@ -67,8 +76,32 @@ var cmds={
  image:function(a){if(/^data:image\\/(png|jpeg|webp|gif);base64,/.test(a))ins('<img src="'+a+'"><p><br></p>');},
  link:function(a){if(!/^https?:\\/\\//i.test(a.url))return;var t=String(getSelection())||a.text||a.url;ins('<a href="'+esc(a.url)+'">'+esc(t)+'</a>&nbsp;');},
  insertHtml:function(a){ins(a);},
+ paragraph:function(){document.execCommand('formatBlock',false,'<p>');},
+ moveUp:function(){move(-1);},moveDown:function(){move(1);},
+ draw:function(){openDraw();},
  text:function(a){ins(esc(a).replace(/\\n/g,'<br>'));}
 };
+function top(){var s=getSelection();if(!s.rangeCount)return null;var n=s.anchorNode;while(n&&n.parentNode!==ed)n=n.parentNode;return n&&n.parentNode===ed?n:null;}
+function move(d){var b=top();if(!b)return;var r=getSelection().getRangeAt(0).cloneRange();
+ if(b.nodeType===3){var p=document.createElement('p');b.replaceWith(p);p.appendChild(b);b=p;}
+ var o=d<0?b.previousSibling:b.nextSibling;while(o&&o.nodeType===3&&!o.textContent.trim())o=d<0?o.previousSibling:o.nextSibling;if(!o)return;
+ if(d<0)ed.insertBefore(b,o);else ed.insertBefore(b,o.nextSibling);try{var s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}b.scrollIntoView({block:'nearest'});}
+var dw=document.getElementById('draw'),cv=dw.querySelector('canvas'),cx=cv.getContext('2d'),strokes=[],cur=null,ink='#14213D',width=4,savedRange=null;
+var inks=['#14213D','#3A5A40','#2F5D8A','#B5523B','#7B5EA7'],widths=[2,4,8];
+(function(){var t=document.getElementById('draw-tools');inks.forEach(function(c,i){var b=document.createElement('button');b.className='sw'+(i===0?' on':'');b.style.background=c;b.setAttribute('aria-label','Ink '+(i+1));b.onclick=function(){ink=c;t.querySelectorAll('.sw').forEach(function(x){x.classList.toggle('on',x===b);});};t.appendChild(b);});
+ widths.forEach(function(w){var b=document.createElement('button');b.textContent=w===2?'Fine':w===4?'Medium':'Bold';b.onclick=function(){width=w;t.querySelectorAll('.wd').forEach(function(x){x.classList.toggle('primary',x===b);});};b.className='wd'+(w===4?' primary':'');t.appendChild(b);});})();
+function size(){var r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1;cv.width=r.width*k;cv.height=r.height*k;cx.setTransform(k,0,0,k,0,0);paint();}
+function paint(){cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.lineCap='round';cx.lineJoin='round';strokes.forEach(function(st){cx.strokeStyle=st.c;cx.lineWidth=st.w;cx.beginPath();st.p.forEach(function(q,i){if(i)cx.lineTo(q[0],q[1]);else cx.moveTo(q[0],q[1]);});if(st.p.length===1)cx.lineTo(st.p[0][0]+.1,st.p[0][1]);cx.stroke();});}
+function pt(e){var r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);cur={c:ink,w:width,p:[pt(e)]};strokes.push(cur);paint();});
+cv.addEventListener('pointermove',function(e){if(!cur)return;cur.p.push(pt(e));paint();});
+cv.addEventListener('pointerup',function(){cur=null;});cv.addEventListener('pointercancel',function(){cur=null;});
+function openDraw(){var s=getSelection();savedRange=s.rangeCount?s.getRangeAt(0).cloneRange():null;ed.blur();strokes=[];dw.style.display='flex';size();post({type:'drawing',open:true});}
+function closeDraw(){dw.style.display='none';post({type:'drawing',open:false});}
+dw.querySelector('.bar').addEventListener('click',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(!a)return;
+ if(a==='close')closeDraw();else if(a==='undo'){strokes.pop();paint();}else if(a==='clear'){strokes=[];paint();}
+ else if(a==='insert'){if(!strokes.length){closeDraw();return;}var url=cv.toDataURL('image/png');closeDraw();ed.focus();if(savedRange){var s=getSelection();s.removeAllRanges();s.addRange(savedRange);}ins('<img src="'+url+'" alt="Drawing"><p><br></p>');}});
+window.addEventListener('resize',function(){if(dw.style.display==='flex')size();});
 function find(q,rep,all){clean();if(!q){post({type:'found',count:0});return;}
  var walker=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT),nodes=[],n,count=0,lq=q.toLowerCase();while(n=walker.nextNode())nodes.push(n);
  nodes.forEach(function(t){var s=t.textContent,i,lower=s.toLowerCase(),frag=null,last=0;
@@ -80,7 +113,7 @@ function find(q,rep,all){clean();if(!q){post({type:'found',count:0});return;}
  if(rep!=null)changed();post({type:'found',count:count});}
 window.__jv=function(m){
  if(m.type==='set'){ed.innerHTML=m.html||'';}
- else if(m.type==='exec'){ed.focus();var f=cmds[m.cmd];if(f){f(m.arg);changed();state();}}
+ else if(m.type==='exec'){if(m.cmd!=='draw')ed.focus();var f=cmds[m.cmd];if(f){f(m.arg);changed();state();}}
  else if(m.type==='focus'){ed.focus();var r=document.createRange();r.selectNodeContents(ed);r.collapse(false);var s=getSelection();s.removeAllRanges();s.addRange(r);}
  else if(m.type==='blur'){ed.blur();}
  else if(m.type==='find'){find(m.q,m.replace,m.all);}

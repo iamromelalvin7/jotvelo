@@ -58,3 +58,8 @@ export async function exportDataUrl(name: string, dataUrl: string) {
   file.write(m[2] ? fromBase64(m[3]) : decodeURIComponent(m[3]));
   await Sharing.shareAsync(file.uri, { mimeType: m[1] || 'application/octet-stream', dialogTitle: name });
 }
+
+/** Read a local file (e.g. a finished recording) as a data URL. */
+export async function uriToDataUrl(uri: string, mimeType: string) {
+  return `data:${mimeType};base64,${await new File(uri).base64()}`;
+}

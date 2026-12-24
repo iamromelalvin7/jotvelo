@@ -5,7 +5,7 @@ import type { EditorColors } from './editor-html';
 export type EditorState = { bold: boolean; italic: boolean; underline: boolean; block: string; list: string };
 export type EditorCommand =
   | 'bold' | 'italic' | 'underline' | 'h1' | 'h2' | 'h3' | 'quote' | 'code' | 'ul' | 'ol' | 'checkbox'
-  | 'table' | 'hr' | 'toggle' | 'undo' | 'redo' | 'image' | 'link' | 'insertHtml' | 'text';
+  | 'table' | 'hr' | 'toggle' | 'undo' | 'redo' | 'image' | 'link' | 'insertHtml' | 'text' | 'paragraph' | 'moveUp' | 'moveDown' | 'draw';
 
 export type EditorHandle = {
   exec: (cmd: EditorCommand, arg?: unknown) => void;

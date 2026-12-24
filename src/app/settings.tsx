@@ -19,7 +19,12 @@ import { getWorkspace, replaceWorkspace, update, useStorageStatus, useWorkspace 
 import { useTheme } from '@/theme/theme';
 import { accentNames, accents, radius } from '@/theme/tokens';
 
-const SECTION_LABELS: Record<HomeSection, string> = { recent: 'Recent notes', tasks: 'Today’s tasks', reflection: 'Daily reflection', habits: 'Daily habits' };
+const SECTION_LABELS: Record<HomeSection, string> = {
+  recent: 'Recent notes',
+  tasks: 'Today’s tasks',
+  reflection: 'Daily reflection',
+  habits: 'Daily habits',
+};
 
 export default function Settings() {
   const t = useTheme();
@@ -59,7 +64,9 @@ export default function Settings() {
     const on = prefs.quick.includes(q);
     if (on && prefs.quick.length === 1) return notify('Keep at least one quick action.');
     if (!on && prefs.quick.length >= 4) return notify('Up to 4 quick actions fit on Today.');
-    setPrefs({ quick: on ? prefs.quick.filter((x) => x !== q) : [...prefs.quick, q] });
+    setPrefs({
+      quick: on ? prefs.quick.filter((x) => x !== q) : [...prefs.quick, q],
+    });
   };
   const moveSection = (s: HomeSection, dir: -1 | 1) => {
     const list = [...prefs.sections];
@@ -75,7 +82,16 @@ export default function Settings() {
       <View>
         <SectionHeader title="Personal" />
         <Surface style={{ padding: 16, gap: 14 }}>
-          <Field label="Your name" placeholder="Shown in the greeting" value={name} onChangeText={setName} onBlur={() => update((x) => void (x.name = name.trim()))} onSubmitEditing={() => update((x) => void (x.name = name.trim()))} returnKeyType="done" autoCapitalize="words" />
+          <Field
+            label="Your name"
+            placeholder="Shown in the greeting"
+            value={name}
+            onChangeText={setName}
+            onBlur={() => update((x) => void (x.name = name.trim()))}
+            onSubmitEditing={() => update((x) => void (x.name = name.trim()))}
+            returnKeyType="done"
+            autoCapitalize="words"
+          />
           <T kind="footnote" color="muted" style={{ fontWeight: '600', marginLeft: 4, marginBottom: -6 }}>
             Appearance
           </T>
@@ -88,7 +104,17 @@ export default function Settings() {
               const on = prefs.accent === a;
               return (
                 <Press key={a} role="radio" aria-checked={on} aria-label={`${a} accent`} haptic="selection" onPress={() => setPrefs({ accent: a })} style={{ alignItems: 'center', gap: 6 }}>
-                  <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: accents[a][0], borderWidth: on ? 3 : 0, borderColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+                  <View
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 22,
+                      backgroundColor: accents[a][0],
+                      borderWidth: on ? 3 : 0,
+                      borderColor: t.accent,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
                     {on && <Icon name="check" size={18} color="#fff" weight="bold" />}
                   </View>
                   <T kind="caption" color={on ? 'accent' : 'muted'}>
@@ -111,7 +137,21 @@ export default function Settings() {
             {(Object.keys(QUICK_ACTIONS) as QuickAction[]).map((q) => {
               const on = prefs.quick.includes(q);
               return (
-                <Press key={q} role="checkbox" aria-checked={on} aria-label={QUICK_ACTIONS[q].label} onPress={() => toggleQuick(q)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, minHeight: 36, borderRadius: radius.pill, backgroundColor: on ? t.primary : t.fill }}>
+                <Press
+                  key={q}
+                  role="checkbox"
+                  aria-checked={on}
+                  aria-label={QUICK_ACTIONS[q].label}
+                  onPress={() => toggleQuick(q)}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    paddingHorizontal: 12,
+                    minHeight: 36,
+                    borderRadius: radius.pill,
+                    backgroundColor: on ? t.primary : t.fill,
+                  }}>
                   <Icon name={QUICK_ACTIONS[q].icon} size={15} color={on ? t.onPrimary : t.accent} />
                   <T kind="footnote" color={on ? t.onPrimary : 'text'} style={{ fontWeight: '600' }}>
                     {QUICK_ACTIONS[q].label}
@@ -127,20 +167,52 @@ export default function Settings() {
               <Row
                 title={SECTION_LABELS[s]}
                 right={
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}>
                     <Press aria-label={`Move ${SECTION_LABELS[s]} up`} disabled={i === 0} onPress={() => moveSection(s, -1)} style={{ padding: 6, opacity: i === 0 ? 0.3 : 1 }}>
                       <Icon name="arrowUp" size={16} color={t.accent} />
                     </Press>
-                    <Press aria-label={`Move ${SECTION_LABELS[s]} down`} disabled={i === prefs.sections.length - 1} onPress={() => moveSection(s, 1)} style={{ padding: 6, opacity: i === prefs.sections.length - 1 ? 0.3 : 1 }}>
+                    <Press
+                      aria-label={`Move ${SECTION_LABELS[s]} down`}
+                      disabled={i === prefs.sections.length - 1}
+                      onPress={() => moveSection(s, 1)}
+                      style={{
+                        padding: 6,
+                        opacity: i === prefs.sections.length - 1 ? 0.3 : 1,
+                      }}>
                       <Icon name="arrowDown" size={16} color={t.accent} />
                     </Press>
-                    <Toggle label={`Show ${SECTION_LABELS[s]}`} value={!prefs.hidden.includes(s)} onChange={(v) => setPrefs({ hidden: v ? prefs.hidden.filter((x) => x !== s) : [...prefs.hidden, s] })} />
+                    <Toggle
+                      label={`Show ${SECTION_LABELS[s]}`}
+                      value={!prefs.hidden.includes(s)}
+                      onChange={(v) =>
+                        setPrefs({
+                          hidden: v ? prefs.hidden.filter((x) => x !== s) : [...prefs.hidden, s],
+                        })
+                      }
+                    />
                   </View>
                 }
               />
               {i < prefs.sections.length - 1 && <Separator inset={16} />}
             </View>
           ))}
+        </Surface>
+        <Surface style={{ marginTop: 12 }}>
+          <Row title="Compact note cards" subtitle="Shorter cards without previews on Today" right={<Toggle label="Compact note cards" value={prefs.compact} onChange={(compact) => setPrefs({ compact })} />} chevron={false} />
+          <Separator inset={16} />
+          <Row
+            title="Side-by-side editor on iPad"
+            subtitle="Saved now; the iPad layout ships with the iPad build"
+            right={<Toggle label="Side-by-side editor on iPad" value={prefs.tabletSplit} onChange={(tabletSplit) => setPrefs({ tabletSplit })} />}
+            chevron={false}
+          />
+          <Separator inset={16} />
+          <Row icon="sparkle" title="Set up workspace again" onPress={() => router.push('/onboarding')} />
         </Surface>
       </View>
 
@@ -156,7 +228,7 @@ export default function Settings() {
           <Row
             icon="bell"
             title="Reminders"
-            subtitle={Platform.OS === 'web' ? 'Reminders work in the iPhone app' : 'Task and habit reminders at their set times'}
+            subtitle={Platform.OS === 'web' ? 'In-app reminders while Jotvelo is open' : 'Task and habit reminders at their set times'}
             right={
               <Toggle
                 label="Reminders"

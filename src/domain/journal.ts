@@ -36,7 +36,10 @@ export const deleteEntry = (id: ID) =>
 export const sortedEntries = (w: Workspace, group = 'All') =>
   w.journal.filter((e) => group === 'All' || e.group === group).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
-export const journalGroups = (w: Pick<Workspace, 'journal'>) => [...new Set(w.journal.map((e) => e.group).filter((g): g is string => !!g))];
+export const DEFAULT_GROUPS = ['Personal', 'Work', 'Gratitude', 'Morning', 'Evening', 'Future'];
+
+/** The six default groups, then any other group used by an entry (e.g. migrated ones). */
+export const journalGroups = (w: Pick<Workspace, 'journal'>) => [...new Set([...DEFAULT_GROUPS, ...w.journal.map((e) => e.group).filter((g): g is string => !!g)])];
 
 /** Entries written on the same month and day in earlier years. */
 export const onThisDay = (w: Workspace, today: LocalDate = todayLocal()) =>

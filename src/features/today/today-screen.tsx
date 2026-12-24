@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Platform, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Check } from '@/components/check';
@@ -21,8 +21,6 @@ import { QUICK_ACTIONS, runQuickAction } from '../quick-actions';
 
 import { DaySummary } from './day-summary';
 import { HeaderActions } from './header-actions';
-
-
 
 function latestNotes(w: Workspace): Note[] {
   const seen = new Set<string>();
@@ -52,7 +50,7 @@ export function TodayScreen() {
 
   const first = w.name.trim().split(' ')[0];
   const sections: Record<HomeSection, () => React.ReactNode> = {
-    recent: () => <RecentNotes key="recent" notes={data.recent} />,
+    recent: () => <RecentNotes key="recent" notes={data.recent} compact={w.mobilePrefs.compact} />,
     tasks: () => <TodayTasks key="tasks" tasks={data.ts} />,
     reflection: () => <Reflection key="reflection" mood={w.moods[today]} today={today} />,
     habits: () => <DailyHabits key="habits" />,
@@ -62,13 +60,29 @@ export function TodayScreen() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <HeaderActions />
       <ScrollView
+        // Pull down from the top of Today to open search (the search button stays as the visible alternative).
+        refreshControl={Platform.OS === 'web' ? undefined : <RefreshControl refreshing={false} onRefresh={() => router.push('/search')} title="Release to search" tintColor={t.textMuted} titleColor={t.textMuted} />}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: 8, paddingBottom: insets.bottom + 110, gap: space.xxl - 4 }}>
+        contentContainerStyle={{
+          paddingHorizontal: space.lg,
+          paddingTop: 8,
+          paddingBottom: insets.bottom + 110,
+          gap: space.xxl - 4,
+        }}>
         <View style={{ gap: 6, marginTop: Platform.OS === 'web' ? 44 : 0 }}>
           <T kind="eyebrow" color="muted">
-            {formatDate(today, { weekday: 'long', month: 'long', day: 'numeric' })}
+            {formatDate(today, {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
           </T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.md,
+            }}>
             <T kind="greeting" style={{ flex: 1 }}>
               Good {greetingFor(new Date().getHours())}
               {first ? `, ${first}` : ''}.
@@ -77,7 +91,14 @@ export function TodayScreen() {
               accessibilityLabel="Customize dashboard"
               pressedScale={0.9}
               onPress={() => router.push('/settings')}
-              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: t.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
               <Icon name="sliders" size={18} color={t.text} />
             </Press>
           </View>
@@ -86,13 +107,7 @@ export function TodayScreen() {
           </T>
         </View>
 
-        <DaySummary
-          remaining={data.remaining}
-          habitsDone={data.habitsDone}
-          habitsTotal={w.habits.length}
-          timed={data.timed}
-          progress={data.ts.length ? Math.round((data.done / data.ts.length) * 100) : 0}
-        />
+        <DaySummary remaining={data.remaining} habitsDone={data.habitsDone} habitsTotal={w.habits.length} timed={data.timed} progress={data.ts.length ? Math.round((data.done / data.ts.length) * 100) : 0} />
 
         <View style={{ gap: space.md }}>
           <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -104,8 +119,27 @@ export function TodayScreen() {
                   haptic="light"
                   onPress={() => runQuickAction(q)}
                   aria-label={m.label}
-                  style={{ flex: 1, minHeight: 84, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 }}>
-                  <View style={{ width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
+                  style={{
+                    flex: 1,
+                    minHeight: 84,
+                    borderRadius: radius.lg,
+                    borderCurve: 'continuous',
+                    backgroundColor: t.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    paddingHorizontal: 4,
+                  }}>
+                  <View
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 12,
+                      borderCurve: 'continuous',
+                      backgroundColor: t.soft,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
                     <Icon name={m.icon} size={18} color={t.accent} />
                   </View>
                   <T kind="footnote" style={{ fontWeight: '600' }} numberOfLines={1}>
@@ -117,8 +151,17 @@ export function TodayScreen() {
           </View>
           {!w.mobilePrefs.onboarded && (
             <Press
-              onPress={() => router.push('/settings')}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.soft, borderRadius: radius.md, borderCurve: 'continuous', paddingHorizontal: 14, paddingVertical: 11 }}>
+              onPress={() => router.push('/onboarding')}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                backgroundColor: t.soft,
+                borderRadius: radius.md,
+                borderCurve: 'continuous',
+                paddingHorizontal: 14,
+                paddingVertical: 11,
+              }}>
               <T kind="footnote">Make Jotvelo yours</T>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
                 <T kind="footnote" color="accent" style={{ fontWeight: '600' }}>
@@ -136,7 +179,7 @@ export function TodayScreen() {
   );
 }
 
-function RecentNotes({ notes }: { notes: Note[] }) {
+function RecentNotes({ notes, compact }: { notes: Note[]; compact: boolean }) {
   const t = useTheme();
   return (
     <View>
@@ -148,7 +191,15 @@ function RecentNotes({ notes }: { notes: Note[] }) {
               key={n.id}
               aria-label={n.title || 'Untitled'}
               onPress={() => router.push({ pathname: '/note/[id]', params: { id: n.id } })}
-              style={{ flex: 1, minHeight: 148, padding: 14, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: i === 0 ? t.soft : t.surface, gap: 6 }}>
+              style={{
+                flex: 1,
+                minHeight: compact ? 96 : 148,
+                padding: 14,
+                borderRadius: radius.lg,
+                borderCurve: 'continuous',
+                backgroundColor: i === 0 ? t.soft : t.surface,
+                gap: 6,
+              }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <T kind="caption" color="accent" style={{ fontWeight: '600' }}>
                   {n.folder}
@@ -158,9 +209,11 @@ function RecentNotes({ notes }: { notes: Note[] }) {
               <T kind="headline" numberOfLines={2}>
                 {n.title || 'Untitled'}
               </T>
-              <T kind="footnote" color="muted" numberOfLines={2}>
-                {plain(n.body) || 'Empty note'}
-              </T>
+              {!compact && (
+                <T kind="footnote" color="muted" numberOfLines={2}>
+                  {plain(n.body) || 'Empty note'}
+                </T>
+              )}
               <View style={{ flex: 1 }} />
               <T kind="caption" color="muted">
                 {formatDate(n.date)}
@@ -187,7 +240,15 @@ function TodayTasks({ tasks }: { tasks: Task[] }) {
         {tasks.length === 0 && <Empty>No tasks scheduled today.</Empty>}
         {tasks.map((task) => (
           <View key={task.id}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 58, paddingVertical: 10 }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 14,
+                paddingHorizontal: 16,
+                minHeight: 58,
+                paddingVertical: 10,
+              }}>
               <Check done={task.done} label={`Complete ${task.title}`} onToggle={() => toggleTask(task.id)} />
               <View style={{ flex: 1 }}>
                 <T kind="body" color={task.done ? 'muted' : 'text'} style={task.done && { textDecorationLine: 'line-through' }}>
@@ -202,7 +263,16 @@ function TodayTasks({ tasks }: { tasks: Task[] }) {
             <Separator inset={56} />
           </View>
         ))}
-        <Press aria-label="Add a task" onPress={() => router.push({ pathname: '/task/[id]', params: { id: 'new' } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 50 }}>
+        <Press
+          aria-label="Add a task"
+          onPress={() => router.push({ pathname: '/task/[id]', params: { id: 'new' } })}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+            paddingHorizontal: 16,
+            minHeight: 50,
+          }}>
           <View style={{ width: 26, alignItems: 'center' }}>
             <Icon name="plus" size={17} color={t.accent} weight="semibold" />
           </View>
@@ -220,15 +290,37 @@ function Reflection({ mood, today }: { mood?: number; today: string }) {
   return (
     <View style={{ gap: space.md }}>
       <SectionHeader title="Daily reflection" />
-      <View style={{ backgroundColor: t.soft, borderRadius: radius.xl, borderCurve: 'continuous', padding: 18, gap: 4 }}>
+      <View
+        style={{
+          backgroundColor: t.soft,
+          borderRadius: radius.xl,
+          borderCurve: 'continuous',
+          padding: 18,
+          gap: 4,
+        }}>
         <T kind="title2">What made today meaningful?</T>
         <T kind="callout" color="muted">
           Take a moment for yourself.
         </T>
         <Press
           haptic="light"
-          onPress={() => router.push({ pathname: '/entry/[id]', params: { id: 'new', template: 'prompt' } })}
-          style={{ alignSelf: 'flex-start', marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.primary, borderRadius: radius.pill, paddingHorizontal: 18, height: 44 }}>
+          onPress={() =>
+            router.push({
+              pathname: '/entry/[id]',
+              params: { id: 'new', template: 'prompt' },
+            })
+          }
+          style={{
+            alignSelf: 'flex-start',
+            marginTop: 12,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            backgroundColor: t.primary,
+            borderRadius: radius.pill,
+            paddingHorizontal: 18,
+            height: 44,
+          }}>
           <Icon name="journal" size={17} color={t.onPrimary} />
           <T kind="callout" color={t.onPrimary} style={{ fontWeight: '600' }}>
             Write in journal
@@ -256,8 +348,24 @@ function DailyHabits() {
         {habits.length === 0 && <Empty>Start with one habit.</Empty>}
         {habits.map((h, i) => (
           <View key={h.id}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 64 }}>
-              <View style={{ width: 38, height: 38, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                paddingHorizontal: 16,
+                minHeight: 64,
+              }}>
+              <View
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 12,
+                  borderCurve: 'continuous',
+                  backgroundColor: t.soft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
                 <Icon name={(h.icon as IconName) || 'sparkle'} size={20} color={t.accent} />
               </View>
               <View style={{ flex: 1 }}>

@@ -36,6 +36,7 @@ describe('journal', () => {
     expect(saved.group).toBe('Travel');
     expect(getWorkspace().moods['2026-12-20']).toBe(4);
     expect(journalGroups(getWorkspace())).toContain('Travel');
+    expect(journalGroups({ journal: [] })).toEqual(['Personal', 'Work', 'Gratitude', 'Morning', 'Evening', 'Future']);
     expect(sortedEntries(getWorkspace(), 'Travel').map((x) => x.id)).toEqual([e.id]);
   });
 

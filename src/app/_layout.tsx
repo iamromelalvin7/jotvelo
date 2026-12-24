@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
+import { Shortcuts } from '@/components/shortcuts';
 import { OverlayHost } from '@/components/overlays';
 import { sheetOptions } from '@/components/sheet';
 import { StorageBanner } from '@/components/storage-banner';
@@ -60,6 +61,7 @@ function Navigation() {
         <Stack.Screen name="locked" options={{ ...page, title: 'Locked' }} />
         <Stack.Screen name="task/[id]" options={sheetOptions(t, [0.85, 1])} />
         <Stack.Screen name="habit/[id]" options={sheetOptions(t, [0.75, 1])} />
+        <Stack.Screen name="onboarding" options={sheetOptions(t, [0.7, 1])} />
         <Stack.Screen name="project/[id]" options={{ ...page, title: '' }} />
         <Stack.Screen name="goal/[id]" options={{ ...page, title: '' }} />
         <Stack.Screen name="note-history/[id]" options={sheetOptions(t, [0.6, 1])} />
@@ -82,6 +84,7 @@ function Navigation() {
       </Stack>
       <StorageBanner />
       <OverlayHost />
+      <Shortcuts />
     </NavThemeProvider>
   );
 }

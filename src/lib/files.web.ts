@@ -51,3 +51,7 @@ export async function exportDataUrl(name: string, dataUrl: string) {
   a.click();
   a.remove();
 }
+
+export async function uriToDataUrl(uri: string, _mimeType: string) {
+  return readAsDataUrl(await (await fetch(uri)).blob());
+}

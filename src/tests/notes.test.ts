@@ -1,4 +1,4 @@
-import {
+import { backlinks, notePrintHtml ,
   addFolder,
   archiveNote,
   attachmentError,
@@ -19,6 +19,7 @@ import {
   textToTask,
   trashNote,
 } from '@/domain/notes';
+
 import { memoryRepository } from '@/storage/diff';
 import { flush, getWorkspace, initStore } from '@/storage/store';
 
@@ -210,5 +211,24 @@ describe('templates', () => {
       expect(t).not.toMatch(/<\/h2><h2>/);
       expect(t.trim().endsWith('</h2>')).toBe(false);
     }
+  });
+});
+
+describe('backlinks and print', () => {
+  it('lists notes that link here, excluding trashed ones and itself', () => {
+    const base = { title: '', body: '', folder: 'Personal', tags: '', date: '2026-12-24', pinned: false, files: [], versions: [] };
+    const notes = [
+      { ...base, id: 'a', links: ['b'] },
+      { ...base, id: 'b', links: ['b'] },
+      { ...base, id: 'c', links: ['b'], deletedAt: '2026-12-24' },
+    ];
+    expect(backlinks(notes, 'b').map((n) => n.id)).toEqual(['a']);
+  });
+
+  it('builds a printable document with an escaped title and the sanitized body', () => {
+    const html = notePrintHtml({ id: 'x', title: '<Plan & do>', body: '<p>Body</p>', folder: 'Work', tags: 'a, b', date: '2026-12-24', pinned: false, links: [], files: [], versions: [] });
+    expect(html).toContain('&lt;Plan &amp; do&gt;');
+    expect(html).toContain('<p>Body</p>');
+    expect(html).toContain('#a #b');
   });
 });

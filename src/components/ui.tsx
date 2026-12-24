@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Text, View, type StyleProp, type TextStyle, type ViewProps, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme/theme';
 import { radius, space, type as typeRamp } from '@/theme/tokens';
@@ -32,10 +32,10 @@ export function T({
 }
 
 /** Solid content surface (iOS inset-grouped style). Content never sits on glass. */
-export function Surface({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Surface({ children, style, ...rest }: ViewProps & { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: t.surface, borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden' }, style]}>
+    <View {...rest} style={[{ backgroundColor: t.surface, borderRadius: radius.xl, borderCurve: 'continuous', overflow: 'hidden' }, style]}>
       {children}
     </View>
   );
