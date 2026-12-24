@@ -55,7 +55,7 @@ function GlassTabBar({ children, ...props }: TabListProps) {
 function CreateButton() {
   const t = useTheme();
   return (
-    <Pressable accessibilityLabel="Create" onPress={() => router.push('/create')} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 54 }}>
+    <Pressable role="button" aria-label="Create" onPress={() => router.push('/create')} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', height: 54 }}>
       <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="plus" size={20} color={t.onPrimary} weight="bold" />
       </View>

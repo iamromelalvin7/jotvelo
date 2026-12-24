@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, View } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme';
@@ -52,7 +52,17 @@ export function notify(title: string, message?: string) {
 
 export function promptText(title: string, initial: string, onSubmit: (v: string) => void, placeholder = '') {
   if (Platform.OS === 'ios') {
-    Alert.prompt(title, undefined, [{ text: 'Cancel', style: 'cancel' }, { text: 'Save', onPress: (v?: string) => onSubmit(v ?? '') }], 'plain-text', initial, 'default');
+    Alert.prompt(
+      title,
+      undefined,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Save', onPress: (v?: string) => onSubmit(v ?? '') },
+      ],
+      'plain-text',
+      initial,
+      'default',
+    );
     void placeholder;
   } else {
     const v = window.prompt(title, initial);
@@ -69,6 +79,7 @@ export function OverlayHost() {
   const s = useSyncExternalStore(subscribe, () => state);
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   useEffect(() => {
     if (!s.toast) return;
     const id = s.toast.id;
@@ -79,7 +90,19 @@ export function OverlayHost() {
     <>
       {s.toast && (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 92, alignItems: 'center', zIndex: 60 }}>
-          <View role="status" aria-live="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: t.scheme === 'dark' ? '#EEF3FC' : '#14213D', borderRadius: 999, paddingVertical: 12, paddingHorizontal: 18, boxShadow: '0 8px 24px rgba(0,0,0,0.22)' }}>
+          <View
+            role="status"
+            aria-live="polite"
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 14,
+              backgroundColor: t.scheme === 'dark' ? '#EEF3FC' : '#14213D',
+              borderRadius: 999,
+              paddingVertical: 12,
+              paddingHorizontal: 18,
+              boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
+            }}>
             <T kind="callout" color={t.scheme === 'dark' ? '#14213D' : '#fff'} style={{ fontWeight: '600' }}>
               {s.toast.message}
             </T>
@@ -107,21 +130,23 @@ export function OverlayHost() {
                   {s.sheet.title}
                 </T>
               )}
-              {s.sheet.actions.map((a) => (
-                <Press
-                  key={a.label}
-                  role="button"
-                  pressedScale={1}
-                  onPress={() => {
-                    set({ sheet: null });
-                    a.onPress();
-                  }}
-                  style={{ minHeight: 54, alignItems: 'center', justifyContent: 'center', borderTopWidth: 0.5, borderColor: t.line }}>
-                  <T kind="body" color={a.destructive ? t.danger : 'accent'}>
-                    {a.label}
-                  </T>
-                </Press>
-              ))}
+              <ScrollView style={{ maxHeight: height * 0.62 }} showsVerticalScrollIndicator={false} bounces={false} contentContainerStyle={{ flexGrow: 0 }}>
+                {s.sheet.actions.map((a) => (
+                  <Press
+                    key={a.label}
+                    role="button"
+                    pressedScale={1}
+                    onPress={() => {
+                      set({ sheet: null });
+                      a.onPress();
+                    }}
+                    style={{ minHeight: 54, alignItems: 'center', justifyContent: 'center', borderTopWidth: 0.5, borderColor: t.line }}>
+                    <T kind="body" color={a.destructive ? t.danger : 'accent'}>
+                      {a.label}
+                    </T>
+                  </Press>
+                ))}
+              </ScrollView>
             </View>
             <Press role="button" pressedScale={1} onPress={() => set({ sheet: null })} style={{ minHeight: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: t.surface, borderRadius: 16 }}>
               <T kind="body" color="accent" style={{ fontWeight: '700' }}>

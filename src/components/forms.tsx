@@ -125,7 +125,7 @@ export function Segmented<V extends string>({ value, options, onChange, labels }
 export function ChipStrip<V extends string>({ value, options, onChange, labels, trailing }: { value: V; options: readonly V[]; onChange: (v: V) => void; labels?: (v: V) => string; trailing?: ReactNode }) {
   const t = useTheme();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+    <ScrollView role="tablist" horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
       {options.map((o) => {
         const on = o === value;
         return (

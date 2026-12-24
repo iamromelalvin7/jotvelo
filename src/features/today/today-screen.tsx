@@ -69,7 +69,17 @@ export function TodayScreen() {
           paddingBottom: insets.bottom + 110,
           gap: space.xxl - 4,
         }}>
-        <View style={{ gap: 6, marginTop: Platform.OS === 'web' ? 44 : 0 }}>
+        <View aria-label="Jotvelo" role="img" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, marginTop: Platform.OS === 'web' ? 6 : 0 }}>
+          <View style={{ width: 30, height: 30, borderRadius: 8, borderCurve: 'continuous', backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <T kind="headline" color={t.onPrimary} style={{ fontFamily: 'Georgia', fontStyle: 'italic', fontWeight: '700', fontSize: 18 }}>
+              j.
+            </T>
+          </View>
+          <T kind="headline" style={{ fontSize: 21, fontWeight: '800', letterSpacing: -0.6 }}>
+            Jotvelo
+          </T>
+        </View>
+        <View style={{ gap: 6, marginTop: -space.xxl + 14 }}>
           <T kind="eyebrow" color="muted">
             {formatDate(today, {
               weekday: 'long',
@@ -197,7 +207,7 @@ function RecentNotes({ notes, compact }: { notes: Note[]; compact: boolean }) {
                 padding: 14,
                 borderRadius: radius.lg,
                 borderCurve: 'continuous',
-                backgroundColor: i === 0 ? t.soft : t.surface,
+                backgroundColor: i === 0 ? t.soft : t.gold, // prototype: .home-note-grid .note:nth-child(2){background:var(--gold)}
                 gap: 6,
               }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

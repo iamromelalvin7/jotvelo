@@ -24,7 +24,7 @@ const base = {
     surface: '#FFFFFF',
     surfaceRaised: '#FFFFFF',
     text: '#14213D',
-    textMuted: '#627089',
+    textMuted: '#5B6982', // prototype #627089, darkened to meet 4.5:1 on the soft tint
     line: '#DFE5F0',
     fill: '#EEF1F7',
     danger: '#B44E4E',

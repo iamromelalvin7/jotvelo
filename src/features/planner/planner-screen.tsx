@@ -190,7 +190,7 @@ function Schedule({ w, date, setDate, view, setView, today }: { w: Workspace; da
                     month: 'long',
                     day: 'numeric',
                   })}
-                  aria-selected={on}
+                  aria-pressed={on}
                   haptic="selection"
                   onPress={() => setDate(d)}
                   style={{

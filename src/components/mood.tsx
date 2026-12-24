@@ -23,7 +23,6 @@ export function MoodPicker({ value, onChange, compact }: { value: number | undef
             pressedScale={0.9}
             role="radio"
             aria-checked={selected}
-            aria-selected={selected}
             aria-label={moodNames[i]}
             onPress={() => onChange(i)}
             style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: compact ? 4 : 8, borderRadius: radius.md, borderCurve: 'continuous', backgroundColor: selected ? t.soft : 'transparent' }}>

@@ -43,13 +43,13 @@ export function MonthCalendar({ selected, onSelect, marks, initial }: { selected
               key={c.date}
               role="button"
               aria-label={new Date(c.date + 'T12:00').toDateString() + (n ? `, ${n} items` : '')}
-              aria-selected={on}
+              aria-pressed={on}
               haptic="selection"
               pressedScale={0.9}
               onPress={() => onSelect(c.date)}
               style={{ width: `${100 / 7}%`, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.primary : isToday ? t.soft : 'transparent' }}>
-                <T kind="callout" color={on ? t.onPrimary : c.inMonth ? (isToday ? 'accent' : 'text') : 'muted'} style={{ fontWeight: isToday || on ? '700' : '400', opacity: c.inMonth ? 1 : 0.45 }}>
+                <T kind="callout" color={on ? t.onPrimary : c.inMonth ? (isToday ? 'accent' : 'text') : 'muted'} style={{ fontWeight: isToday || on ? '700' : '400' }}>
                   {c.day}
                 </T>
               </View>

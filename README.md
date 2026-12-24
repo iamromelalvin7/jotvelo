@@ -45,5 +45,5 @@ e2e/            Playwright end-to-end specs
 
 - Ordinary notes and journal entries are stored on the device without encryption. Only Locked entries are encrypted.
 - No cloud sync or accounts yet. Data stays on the device, and backups are manual JSON exports.
-- No iOS build has been run on a device yet. That includes SQLite, native crypto, the WebView editor, notifications, recording, printing and the camera. Unit tests cover the shared logic, and E2E tests cover the same screens through the web build.
+- No iOS build has been run on a device yet. That includes SQLite, native crypto, the WebView editor, notifications, recording, printing and the camera. Unit tests cover the shared logic, and 32 E2E tests (including axe accessibility scans and a prototype comparison) cover the same screens through the web build. Blockers and how to clear them are in docs/traceability.md.
 - Deliberate differences from the prototype: no desktop sidebar layout; long press and menus instead of swipe and drag-to-reschedule; SVG habit icons instead of emoji; iOS keyboard dictation instead of browser speech recognition. See [docs/traceability.md](docs/traceability.md).
