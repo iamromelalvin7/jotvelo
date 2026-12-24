@@ -66,3 +66,17 @@ describe('backup', () => {
     expect(JSON.parse(snaps[0]).name).toBe('Before');
   });
 });
+
+describe('habit icons', () => {
+  it('maps prototype habit emoji to SVG icon keys', () => {
+    const w = sampleWorkspace(TODAY) as unknown as { habits: Record<string, unknown>[] };
+    w.habits = [
+      { id: 'a', title: 'Stretch', emoji: '🧘', days: [] },
+      { id: 'b', title: 'Water', emoji: '💧', days: [] },
+      { id: 'c', title: 'Odd', emoji: '🦄', days: [] },
+      { id: 'd', title: 'Kept', icon: 'music', days: [] },
+    ];
+    const r = parseBackup(JSON.stringify(w), TODAY);
+    expect(r.habits.map((h) => h.icon)).toEqual(['leaf', 'drop', 'sparkle', 'music']);
+  });
+});

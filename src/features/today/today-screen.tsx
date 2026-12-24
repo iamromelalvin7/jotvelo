@@ -20,7 +20,8 @@ import { DaySummary } from './day-summary';
 import { HeaderActions } from './header-actions';
 
 export const moodNames = ['Low', 'Meh', 'Okay', 'Good', 'Great'];
-export const moodFaces = ['😔', '😕', '😐', '🙂', '😄'];
+// Mood faces are the one place emoji are used: on iPhone they render in Apple's current emoji set.
+export const moodFaces = ['😞', '😕', '😐', '😊', '😄'];
 
 const quickMap: Record<QuickAction, { icon: IconName; label: string; href: string }> = {
   note: { icon: 'note', label: 'Note', href: '/create' },
@@ -285,7 +286,7 @@ function DailyHabits() {
           <View key={h.id}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 64 }}>
               <View style={{ width: 38, height: 38, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
-                <T kind="headline">{h.emoji}</T>
+                <Icon name={(h.icon as IconName) || 'sparkle'} size={20} color={t.accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <T kind="headline">{h.title}</T>

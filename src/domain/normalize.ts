@@ -1,6 +1,7 @@
 import { sanitizeHtml } from '@/security/sanitize';
 
 import { todayLocal } from './dates';
+import { iconForEmoji } from './habits';
 import { sampleWorkspace } from './sample';
 import type { HomeSection, Prefs, QuickAction, Workspace } from './types';
 
@@ -120,7 +121,10 @@ export function normalizeWorkspace(input: Record<string, unknown>, today = today
   }
   for (const j of w.journal) j.body = sanitizeHtml(typeof j.body === 'string' ? j.body : '');
   for (const t of w.customTemplates) t.body = sanitizeHtml(t.body);
-  for (const h of w.habits) h.days = [...new Set(arr<string>(h.days))];
+  for (const h of w.habits) {
+    h.days = [...new Set(arr<string>(h.days))];
+    if (typeof h.icon !== 'string' || !h.icon) h.icon = iconForEmoji(h.emoji);
+  }
 
   migrateStudyFolder(w);
   migrateLegacyBoards(w, today);

@@ -60,7 +60,9 @@ export type Task = {
 export type Habit = {
   id: ID;
   title: string;
-  emoji: string;
+  /** SVG icon key (see components/icon habitIcons). Legacy `emoji` is kept for prototype backups. */
+  icon: string;
+  emoji?: string;
   days: LocalDate[];
   target?: number;
   category?: string;

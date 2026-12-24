@@ -22,9 +22,9 @@ export function sampleWorkspace(today: string): Workspace {
       { id: 't3', title: 'Write a journal entry', date: today, priority: 'Normal', done: false, status: 'To do', subtasks: [] },
     ],
     habits: [
-      { id: 'h1', title: 'Read 10 pages', emoji: '📖', days: [d(-1), today] },
-      { id: 'h2', title: 'Drink enough water', emoji: '💧', days: [d(-1)] },
-      { id: 'h3', title: 'Daily reflection', emoji: '✍️', days: [] },
+      { id: 'h1', title: 'Read 10 pages', icon: 'book', days: [d(-1), today] },
+      { id: 'h2', title: 'Drink enough water', icon: 'drop', days: [d(-1)] },
+      { id: 'h3', title: 'Daily reflection', icon: 'pencil', days: [] },
     ],
     goals: [
       { id: 'g1', title: 'Read 12 books this year', desc: 'Make reading a daily practice.', progress: 25, date: today, milestones: [] },
