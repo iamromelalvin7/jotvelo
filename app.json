@@ -34,7 +34,8 @@
         }
       ],
       "expo-sqlite",
-      "react-native-quick-crypto"
+      "react-native-quick-crypto",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

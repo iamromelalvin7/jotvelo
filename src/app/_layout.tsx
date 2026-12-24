@@ -5,6 +5,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
+import { OverlayHost } from '@/components/overlays';
+import { sheetOptions } from '@/components/sheet';
 import { StorageBanner } from '@/components/storage-banner';
 import { createRepository } from '@/storage/repository';
 import { initStore, useStorageStatus, useWorkspace } from '@/storage/store';
@@ -21,6 +23,17 @@ function Navigation() {
     colors: { ...base.colors, primary: t.accent, background: t.bg, card: t.surface, text: t.text, border: t.line },
   };
 
+  // Pushed full screens: native large title over a transparent bar on iOS; drawn in content on web.
+  const page = {
+    headerShown: Platform.OS !== 'web',
+    headerLargeTitleEnabled: true,
+    headerTransparent: true,
+    headerShadowVisible: false,
+    headerTintColor: t.accent,
+    headerLargeTitleStyle: { fontFamily: 'Georgia', color: t.text },
+    headerTitleStyle: { color: t.text },
+  };
+
   useEffect(() => {
     ready.finally(() => SplashScreen.hideAsync());
   }, []);
@@ -29,8 +42,13 @@ function Navigation() {
     <NavThemeProvider value={navTheme}>
       <Stack screenOptions={{ contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="habits" options={{ title: 'Habits', headerLargeTitleEnabled: true, headerTransparent: true }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings', headerLargeTitleEnabled: true, headerTransparent: true }} />
+        <Stack.Screen name="habits" options={{ ...page, title: 'Habits' }} />
+        <Stack.Screen name="settings" options={{ ...page, title: 'Settings' }} />
+        <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="note-history/[id]" options={sheetOptions(t, [0.6, 1])} />
+        <Stack.Screen name="folders" options={sheetOptions(t, [0.6, 1])} />
+        <Stack.Screen name="templates" options={sheetOptions(t, [0.75, 1])} />
+        <Stack.Screen name="capture" options={sheetOptions(t)} />
         <Stack.Screen name="search" options={{ presentation: 'modal', title: 'Search' }} />
         <Stack.Screen
           name="create"
@@ -46,6 +64,7 @@ function Navigation() {
         />
       </Stack>
       <StorageBanner />
+      <OverlayHost />
     </NavThemeProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { useTheme } from '@/theme/theme';
 import { fonts } from '@/theme/tokens';
@@ -10,6 +11,7 @@ export function TabStack({ title, largeTitle = true }: { title: string; largeTit
     <Stack
       screenOptions={{
         contentStyle: { backgroundColor: t.bg },
+        headerShown: Platform.OS !== 'web',
         headerTransparent: true,
         headerShadowVisible: false,
         headerTintColor: t.accent,

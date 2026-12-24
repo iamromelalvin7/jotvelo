@@ -193,3 +193,11 @@ describe('attachments', () => {
     expect(attachmentError([], 'c.m4a', 100_000)).toBeNull();
   });
 });
+
+describe('blankNote', () => {
+  it('ignores undefined overrides so defaults survive', () => {
+    const n = blankNote(getWorkspace(), { folder: undefined, title: 'x' });
+    expect(n.folder).toBe('Personal');
+    expect(n.title).toBe('x');
+  });
+});

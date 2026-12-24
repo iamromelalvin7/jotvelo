@@ -29,7 +29,8 @@ export function blankNote(w: Workspace, partial: Partial<Note> = {}): Note {
     files: [],
     versions: [],
     color: 'plain',
-    ...partial,
+    // undefined fields in `partial` must not erase the defaults
+    ...(Object.fromEntries(Object.entries(partial).filter(([, v]) => v !== undefined)) as Partial<Note>),
   };
 }
 
@@ -288,10 +289,18 @@ export function markdownToHtml(text: string) {
       close();
       out.push(`<div><input type="checkbox"${m[1].trim() ? ' checked' : ''}> ${inline(m[2])}</div>`);
     } else if ((m = l.match(/^\s*[-*] (.*)$/))) {
-      if (list !== 'ul') (close(), out.push('<ul>'), (list = 'ul'));
+      if (list !== 'ul') {
+        close();
+        out.push('<ul>');
+        list = 'ul';
+      }
       out.push(`<li>${inline(m[1])}</li>`);
     } else if ((m = l.match(/^\s*\d+[.)] (.*)$/))) {
-      if (list !== 'ol') (close(), out.push('<ol>'), (list = 'ol'));
+      if (list !== 'ol') {
+        close();
+        out.push('<ol>');
+        list = 'ol';
+      }
       out.push(`<li>${inline(m[1])}</li>`);
     } else if ((m = l.match(/^&gt; ?(.*)$/))) {
       close();

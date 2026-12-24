@@ -1,5 +1,3 @@
-import { ComingNext } from '@/components/coming-next';
+import { NotesScreen } from '@/features/notes/notes-screen';
 
-export default function NotesScreen() {
-  return <ComingNext what="Notes" />;
-}
+export default NotesScreen;

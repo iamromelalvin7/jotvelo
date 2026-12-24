@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Platform, ScrollView, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,6 +33,7 @@ export function Screen({
       style={{ flex: 1, backgroundColor: t.bg }}
       {...rest}
       contentContainerStyle={[{ paddingHorizontal: space.lg, paddingTop: web ? insets.top + 12 : 8, paddingBottom: insets.bottom + (tabBar ? 120 : 40), gap: space.xl }, rest.contentContainerStyle]}>
+      {!web && right ? <Stack.Screen options={{ headerRight: () => right }} /> : null}
       {web && (title || back) && (
         <View style={{ gap: 8 }}>
           {(back || right) && (
