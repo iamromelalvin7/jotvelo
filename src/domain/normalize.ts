@@ -1,5 +1,7 @@
 import { sanitizeHtml } from '@/security/sanitize';
 
+import { normalizeDatabase } from './databases';
+
 import { todayLocal } from './dates';
 import { iconForEmoji } from './habits';
 import { sampleWorkspace } from './sample';
@@ -95,6 +97,9 @@ export function normalizeWorkspace(input: Record<string, unknown>, today = today
   for (const k of ['notes', 'journal', 'tasks', 'habits', 'goals', 'projects', 'trash', 'customTemplates'] as const) {
     (w as Record<string, unknown>)[k] = arr(w[k]);
   }
+  w.databases = arr(w.databases)
+    .map(normalizeDatabase)
+    .filter((d): d is NonNullable<typeof d> => !!d);
   w.folders = arr<string>(w.folders).filter((f) => typeof f === 'string' && f.trim());
   if (!w.folders.length) w.folders = ['Personal', 'Work', 'Inbox'];
   w.moods = w.moods && typeof w.moods === 'object' && !Array.isArray(w.moods) ? w.moods : {};

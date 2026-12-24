@@ -12,6 +12,7 @@ import { clearSamples } from '@/domain/actions';
 import { BackupError, backupFileName, exportWorkspace, MAX_BACKUP_BYTES, parseBackup } from '@/domain/backup';
 import type { HomeSection, QuickAction } from '@/domain/types';
 import { QUICK_ACTIONS } from '@/features/quick-actions';
+import { SyncSection } from '@/features/sync/sync-section';
 import { exportFile, pickFile } from '@/lib/files';
 import { syncReminders } from '@/lib/reminders';
 import { lockVault } from '@/security/vault-session';
@@ -215,6 +216,8 @@ export default function Settings() {
           <Row icon="sparkle" title="Set up workspace again" onPress={() => router.push('/onboarding')} />
         </Surface>
       </View>
+
+      <SyncSection />
 
       <View>
         <SectionHeader title="Data and privacy" />

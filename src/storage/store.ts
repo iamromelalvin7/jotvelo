@@ -89,6 +89,13 @@ export async function replaceWorkspace(next: Workspace) {
   await persist();
 }
 
+/** Replace the workspace with merged sync data (no snapshot: every merged record is still on the server). */
+export function setWorkspace(next: Workspace) {
+  state = next;
+  emit();
+  return persist();
+}
+
 /** Wait for queued saves (used by tests and before export). */
 export const flush = () => queue.catch(() => undefined);
 

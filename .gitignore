@@ -45,3 +45,6 @@ reference/
 .agents/skills/expo-sqlite
 .claude/skills/expo-sqlite
 # @generated expo skills end
+
+# sync server data
+sync-data.json*

@@ -110,6 +110,7 @@ export type Workspace = {
   habits: Habit[];
   goals: Goal[];
   projects: Project[];
+  databases: import('./databases').Database[];
   folders: string[];
   moods: Record<LocalDate, number>;
   trash: Note[];

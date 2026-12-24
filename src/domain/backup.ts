@@ -40,7 +40,7 @@ export function parseBackup(text: string, today = todayLocal()): Workspace {
   }
   if (!data.moods || typeof data.moods !== 'object') throw new BackupError('Invalid Jotvelo backup file (missing moods).');
 
-  const recordLists = ['notes', 'journal', 'tasks', 'habits', 'goals', 'projects', 'trash'] as const;
+  const recordLists = ['notes', 'journal', 'tasks', 'habits', 'goals', 'projects', 'trash', 'databases'] as const;
   for (const k of recordLists) {
     const list = data[k];
     if (list === undefined) continue;

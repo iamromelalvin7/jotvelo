@@ -12,6 +12,7 @@ import { StorageBanner } from '@/components/storage-banner';
 import { createRepository } from '@/storage/repository';
 import { initStore, subscribe, useStorageStatus, useWorkspace } from '@/storage/store';
 import { syncReminders } from '@/lib/reminders';
+import { startSync } from '@/sync/controller';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -21,6 +22,7 @@ const ready = initStore(createRepository());
 let reminderTimer: ReturnType<typeof setTimeout> | undefined;
 ready.then(() => {
   syncReminders().catch(() => undefined);
+  startSync().catch(() => undefined);
   subscribe(() => {
     clearTimeout(reminderTimer);
     reminderTimer = setTimeout(() => syncReminders().catch(() => undefined), 1500);
@@ -59,6 +61,8 @@ function Navigation() {
         <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="entry/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="locked" options={{ ...page, title: 'Locked' }} />
+        <Stack.Screen name="databases" options={{ ...page, title: 'Databases' }} />
+        <Stack.Screen name="database/[id]" options={{ ...page, title: '' }} />
         <Stack.Screen name="task/[id]" options={sheetOptions(t, [0.85, 1])} />
         <Stack.Screen name="habit/[id]" options={sheetOptions(t, [0.75, 1])} />
         <Stack.Screen name="onboarding" options={sheetOptions(t, [0.7, 1])} />

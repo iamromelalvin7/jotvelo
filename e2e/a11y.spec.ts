@@ -8,7 +8,8 @@ const ROUTES: [string, string | RegExp][] = [
   ['/journal', 'Today’s prompt'],
   ['/planner', 'Last 7 days'],
   ['/habits', 'Check-ins this week'],
-  ['/settings', 'Data and privacy'],
+  ['/settings', 'Sync and sharing'],
+  ['/databases', 'New database'],
   ['/search', 'Recent notes'],
   ['/locked?kind=note', 'Set a private password'],
 ];

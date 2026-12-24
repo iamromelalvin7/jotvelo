@@ -132,6 +132,7 @@ export function NotesScreen() {
               )
             }
           />
+          <IconButton icon="table" label="Databases" onPress={() => router.push('/databases')} />
           <IconButton icon="folder" label="Manage folders" onPress={() => router.push('/folders')} />
           <IconButton icon="lock" label="Locked notes" onPress={() => router.push({ pathname: '/locked', params: { kind: 'note' } })} />
         </View>

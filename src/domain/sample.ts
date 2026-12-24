@@ -31,6 +31,7 @@ export function sampleWorkspace(today: string): Workspace {
       { id: 'g2', title: 'Build a better routine', desc: 'Create a consistent morning routine.', progress: 40, date: today, milestones: [] },
     ],
     projects: [],
+    databases: [],
     folders: ['Personal', 'Work', 'Inbox'],
     moods: {},
     trash: [],

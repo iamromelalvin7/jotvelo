@@ -1,7 +1,7 @@
 import type { Workspace } from '@/domain/types';
 
 /** Record collections stored one row per record; everything else is a "meta" value. */
-export const COLLECTIONS = ['notes', 'trash', 'journal', 'tasks', 'habits', 'goals', 'projects'] as const;
+export const COLLECTIONS = ['notes', 'trash', 'journal', 'tasks', 'habits', 'goals', 'projects', 'databases'] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 
 export type Change =

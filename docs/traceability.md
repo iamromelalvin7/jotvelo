@@ -2,8 +2,10 @@
 
 Results come from runs on 2026-12-24:
 
-- **Unit:** `npm test`, Jest: 73 of 73 passed.
-- **E2E:** `npm run test:e2e`, Playwright, WebKit at 390×844: 32 of 32 passed. These tests run the same React Native code through Expo web, and include axe WCAG 2.1 A/AA scans and a side-by-side comparison with the prototype.
+- **Unit:** `npm test`, Jest: 86 of 86 passed.
+- **Sync server:** `node --test server/sync-server.test.mjs`: 1 of 1 passed, over real HTTP.
+- **Native bundles:** `npx expo export --platform ios --platform android` compiles both Hermes bundles (iOS 4.3 MB, Android 4.6 MB).
+- **E2E:** `npm run test:e2e`, Playwright, WebKit at 390×844: 34 of 34 passed. These tests run the same React Native code through Expo web, and include axe WCAG 2.1 A/AA scans and a side-by-side comparison with the prototype.
 
 What a result means:
 
@@ -115,7 +117,11 @@ All web E2E results stand in for iOS behaviour. The iOS-only code paths are not 
 | H1 Settings: prefs, export and import with confirmation, ciphertext kept, clear samples, Locked link, reminders, truthful About | `app/settings.tsx` | settings and vault specs | Pass |
 | H2 Vault: setup and confirm, wrong password, Encrypt & save, Lock now, 5-minute timeout, lock on leaving or backgrounding | `app/locked.tsx`, `security/` | vault spec, `vault.test.ts` | Pass. Backgrounding the app: Blocked (B1). |
 | H3 Legacy `notera-v1`, Study migration, idea boards become notes, vault, prefs, no Pro tier | `domain/normalize.ts`, `storage/` | `backup.test.ts`, `store.test.ts` | Pass |
-| H4 Production workstreams: sync, offline queue, structured database, collaboration, Android | none | none | Blocked (B2, B3). The storage layer already writes per-record changes, so a sync service can attach at that seam. |
+| H4 Sync: record-level replication, last-writer-wins conflicts, cursor-based pull | `src/sync/engine.ts`, `server/sync-server.mjs` | `sync.test.ts` (8), `server/sync-server.test.mjs`, `e2e/sync.spec.ts` | Pass. Two browser contexts against the real server process. |
+| H4 Offline queue: edits made offline are kept and delivered on reconnect | `detect` / `syncOnce` (the queue survives failed requests); `controller.ts` retries on `online`, foreground, edits and every 30 s | `sync.test.ts`, `e2e/sync.spec.ts` (offline note delivered to the other device) | Pass |
+| H4 Collaboration and permissions: owner, editor and viewer invite codes; viewers can't write | `/invites`, roles enforced by the server (403) and the client | server test, `sync.test.ts`, `e2e/sync.spec.ts` | Pass. Tokens are kept outside the workspace, so backups never contain them (asserted). |
+| H4 Structured database: typed properties (text, number, select, date, checkbox, relation), saved views with AND filters and sorting, relations to notes, tasks and projects | `domain/databases.ts`, `app/databases.tsx`, `app/database/[id].tsx` | `databases.test.ts` (5), `e2e/databases.spec.ts`, axe scan | Pass. Databases are stored, synced and backed up as records like notes. |
+| H4 Android | shared code; `promptText` now has an in-app prompt on Android (it used to call `window.prompt`, which Android lacks); `eas.json` and `com.jotvelo.app` added | Android Hermes bundle compiles | Code paths: pass. Running on an Android device: Blocked (B2). |
 | H5 Free; no Study, standalone boards or PDF annotation editor | throughout | none | Pass (by construction) |
 
 ### I. Sign-off
@@ -129,20 +135,16 @@ All web E2E results stand in for iOS behaviour. The iOS-only code paths are not 
 
 Each item stays open until its condition is met. None of them is reported as passing.
 
-**B1. iOS device run.**
+**B1. iOS device run.** *Verified 2026-12-24 with `npx @expo/agent-cli dev --ios --plan` and `eas whoami`.*
 - *Covers:* SQLite storage, the WebView editor, native tabs and sheets, VoiceOver, local notifications, camera capture, voice recording, the print and share sheets, haptics, pull-to-search, backgrounding, and offline cold start.
-- *Blocked on:* a development build. That needs the owner's Expo login (`npx eas-cli@latest login`) and Apple Developer signing.
-- *Then:*
-  1. `npx eas-cli@latest build --profile development --platform ios`
-  2. Install the build on an iPhone.
-  3. Run `npx @expo/agent-cli smoke --ios`.
-  4. Repeat the E2E flows by hand or with Maestro, with VoiceOver on.
+- *Why it is blocked here:* this machine runs Windows, and an iOS build needs Xcode. The tool reports: "No install here would change that". The only route is a cloud build on EAS. `eas whoami` reports "Not logged in", and a cloud build uses the owner's EAS credits, which the tool won't spend without an explicit flag.
+- *Then (owner):*
+  1. `npx eas-cli@latest login`
+  2. `npx eas-cli@latest build --profile development --platform ios` (Apple Developer signing is prompted the first time)
+  3. Install the build on an iPhone and run `npx @expo/agent-cli smoke --ios`.
+  4. Repeat the E2E flows with VoiceOver on.
 
-**B2. Sync, offline queue, conflict resolution, collaboration and permissions.**
-- *Blocked on:* a backend, accounts and a hosting decision. None of these exist, and choosing them is up to the owner (provider, cost, data location).
-- *Technical seam:* `storage/diff.ts` already produces per-record upserts and deletes. A sync client can queue those changes and replay them; conflicts would be resolved per record by `updated` timestamp.
-- *Why it isn't simulated:* the spec forbids simulated success.
-
-**B3. Android build and structured database views.**
-- *Android:* the owner's direction was an iOS app. Android needs a product decision, plus the platform equivalents for NativeTabs, glass and ActionSheetIOS.
-- *Structured database views* (typed properties, filtered views, relations): a product feature that hasn't been designed. Planned.
+**B2. Android device run.** *Verified 2026-12-24 with `npx @expo/agent-cli dev --android --plan`.*
+- *Why it is blocked here:* there is no Android SDK or JDK on this machine (`ANDROID_HOME` is unset and the default SDK folder doesn't exist), so no local build or emulator. A cloud build needs the same Expo login and credits as B1.
+- *Then:* either `npx eas-cli@latest build --profile preview --platform android` (installable APK), or install Android Studio and run `npx @expo/agent-cli dev --android --local`.
+- *Running a server for real use:* `node server/sync-server.mjs --port 8787 --data ./sync-data.json`, behind HTTPS. Ordinary records are readable by whoever runs the server; Locked entries stay encrypted.

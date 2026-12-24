@@ -1,5 +1,5 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme';
@@ -17,6 +17,7 @@ export type SheetAction = { label: string; onPress: () => void; destructive?: bo
 type State = {
   sheet: { title?: string; actions: SheetAction[] } | null;
   toast: { message: string; undo?: () => void; id: number } | null;
+  prompt?: { title: string; initial: string; placeholder: string; onSubmit: (v: string) => void } | null;
 };
 let state: State = { sheet: null, toast: null };
 const listeners = new Set<() => void>();
@@ -64,6 +65,8 @@ export function promptText(title: string, initial: string, onSubmit: (v: string)
       'default',
     );
     void placeholder;
+  } else if (Platform.OS === 'android') {
+    set({ prompt: { title, initial, placeholder, onSubmit } }); // Android has no native text prompt
   } else {
     const v = window.prompt(title, initial);
     if (v !== null) onSubmit(v);
@@ -120,6 +123,7 @@ export function OverlayHost() {
           </View>
         </View>
       )}
+      {s.prompt && <PromptCard key={s.prompt.title + s.prompt.initial} {...s.prompt} />}
       {s.sheet && (
         <View style={{ position: 'absolute', inset: 0, zIndex: 70, justifyContent: 'flex-end', backgroundColor: 'rgba(8,14,28,0.38)' }}>
           <Pressable aria-label="Dismiss" style={{ flex: 1 }} onPress={() => set({ sheet: null })} />
@@ -157,5 +161,44 @@ export function OverlayHost() {
         </View>
       )}
     </>
+  );
+}
+
+function PromptCard({ title, initial, placeholder, onSubmit }: NonNullable<State['prompt']>) {
+  const t = useTheme();
+  const [value, setValue] = useState(initial);
+  const close = () => set({ prompt: null });
+  const save = () => {
+    close();
+    onSubmit(value);
+  };
+  return (
+    <View style={{ position: 'absolute', inset: 0, zIndex: 80, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(8,14,28,0.38)' }}>
+      <View role="dialog" aria-label={title} style={{ backgroundColor: t.surface, borderRadius: 20, padding: 18, gap: 14 }}>
+        <T kind="headline">{title}</T>
+        <TextInput
+          autoFocus
+          value={value}
+          onChangeText={setValue}
+          onSubmitEditing={save}
+          placeholder={placeholder}
+          placeholderTextColor={t.textMuted}
+          aria-label={title}
+          style={{ fontSize: 17, color: t.text, backgroundColor: t.fill, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }}
+        />
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 22 }}>
+          <Press role="button" onPress={close}>
+            <T kind="body" color="accent">
+              Cancel
+            </T>
+          </Press>
+          <Press role="button" onPress={save}>
+            <T kind="body" color="accent" style={{ fontWeight: '700' }}>
+              Save
+            </T>
+          </Press>
+        </View>
+      </View>
+    </View>
   );
 }
