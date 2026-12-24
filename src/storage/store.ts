@@ -92,7 +92,7 @@ export async function replaceWorkspace(next: Workspace) {
 /** Wait for queued saves (used by tests and before export). */
 export const flush = () => queue.catch(() => undefined);
 
-function subscribe(l: () => void) {
+export function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
 }

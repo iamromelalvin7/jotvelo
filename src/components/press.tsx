@@ -23,7 +23,7 @@ export function Press({
   onPress,
   ...rest
 }: Omit<PressableProps, 'style' | 'children'> & {
-  children: ReactNode;
+  children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   haptic?: HapticKind;
   pressedScale?: number;

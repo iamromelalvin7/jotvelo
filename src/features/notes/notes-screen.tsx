@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -75,7 +75,14 @@ const SORTS: NoteSort[] = ['Recent', 'Oldest', 'Title'];
 export function NotesScreen() {
   const t = useTheme();
   const w = useWorkspace((x) => x);
-  const [filter, setFilter] = useState('All');
+  const params = useLocalSearchParams<{ filter?: string }>();
+  const [filter, setFilter] = useState(params.filter || 'All');
+  // A new ?filter= (e.g. the Inbox quick action) resets the filter; adjusting state during render avoids an extra pass.
+  const [seenParam, setSeenParam] = useState(params.filter);
+  if (params.filter !== seenParam) {
+    setSeenParam(params.filter);
+    if (params.filter) setFilter(params.filter);
+  }
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<NoteSort>('Recent');
   const [limit, setLimit] = useState(NOTE_PAGE_SIZE);

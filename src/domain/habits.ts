@@ -54,3 +54,21 @@ export function iconForEmoji(emoji?: string) {
   if (!emoji) return 'sparkle';
   return EMOJI_ICON.find(([re]) => re.test(emoji))?.[1] ?? 'sparkle';
 }
+
+export const HABIT_CATEGORIES = ['Personal', 'Health', 'Work', 'Mindfulness', 'Other'];
+
+/** The last `n` days ending today, oldest first, with check state (heatmap). */
+export const heatmap = (h: Habit, today = todayLocal(), n = 35) =>
+  Array.from({ length: n }, (_, i) => {
+    const date = addDays(today, i - n + 1);
+    return { date, done: h.days.includes(date) };
+  });
+
+export function habitStats(habits: Habit[], today = todayLocal()) {
+  return {
+    doneToday: habits.filter((h) => h.days.includes(today)).length,
+    total: habits.length,
+    weekCheckIns: habits.reduce((a, h) => a + weekCount(h, today), 0),
+    best: habits.reduce((a, h) => Math.max(a, bestStreak(h)), 0),
+  };
+}

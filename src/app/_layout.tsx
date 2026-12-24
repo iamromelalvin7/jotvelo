@@ -9,11 +9,22 @@ import { OverlayHost } from '@/components/overlays';
 import { sheetOptions } from '@/components/sheet';
 import { StorageBanner } from '@/components/storage-banner';
 import { createRepository } from '@/storage/repository';
-import { initStore, useStorageStatus, useWorkspace } from '@/storage/store';
+import { initStore, subscribe, useStorageStatus, useWorkspace } from '@/storage/store';
+import { syncReminders } from '@/lib/reminders';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync();
 const ready = initStore(createRepository());
+
+// Keep pending reminders in step with tasks and habits (debounced; replaces the prototype's 15 s poll).
+let reminderTimer: ReturnType<typeof setTimeout> | undefined;
+ready.then(() => {
+  syncReminders().catch(() => undefined);
+  subscribe(() => {
+    clearTimeout(reminderTimer);
+    reminderTimer = setTimeout(() => syncReminders().catch(() => undefined), 1500);
+  });
+});
 
 function Navigation() {
   const t = useTheme();
@@ -48,13 +59,14 @@ function Navigation() {
         <Stack.Screen name="entry/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="locked" options={{ ...page, title: 'Locked' }} />
         <Stack.Screen name="task/[id]" options={sheetOptions(t, [0.85, 1])} />
+        <Stack.Screen name="habit/[id]" options={sheetOptions(t, [0.75, 1])} />
         <Stack.Screen name="project/[id]" options={{ ...page, title: '' }} />
         <Stack.Screen name="goal/[id]" options={{ ...page, title: '' }} />
         <Stack.Screen name="note-history/[id]" options={sheetOptions(t, [0.6, 1])} />
         <Stack.Screen name="folders" options={sheetOptions(t, [0.6, 1])} />
         <Stack.Screen name="templates" options={sheetOptions(t, [0.75, 1])} />
         <Stack.Screen name="capture" options={sheetOptions(t)} />
-        <Stack.Screen name="search" options={{ presentation: 'modal', title: 'Search' }} />
+        <Stack.Screen name="search" options={{ ...page, title: 'Search', headerLargeTitleEnabled: false }} />
         <Stack.Screen
           name="create"
           options={{

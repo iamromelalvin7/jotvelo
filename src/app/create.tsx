@@ -5,16 +5,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/icon';
 import { Press } from '@/components/press';
+import { openDailyNote } from '@/domain/notes';
 import { T } from '@/components/ui';
 import { useTheme } from '@/theme/theme';
 import { radius } from '@/theme/tokens';
 
 /** Create sheet — exactly Note, Journal entry, Task, Habit, Quick capture (spec §9.A). */
-const tiles: { icon: IconName; label: string; hint: string }[] = [
-  { icon: 'note', label: 'Note', hint: 'Blank, daily, template' },
-  { icon: 'journal', label: 'Journal entry', hint: 'Reflect on your day' },
-  { icon: 'task', label: 'Task', hint: 'Plan something to do' },
-  { icon: 'habit', label: 'Habit', hint: 'Build a routine' },
+const tiles: { icon: IconName; label: string; hint: string; go: () => void }[] = [
+  { icon: 'note', label: 'Note', hint: 'Start a blank note', go: () => router.replace({ pathname: '/note/[id]', params: { id: 'new' } }) },
+  { icon: 'journal', label: 'Journal entry', hint: 'Reflect on your day', go: () => router.replace({ pathname: '/entry/[id]', params: { id: 'new' } }) },
+  { icon: 'task', label: 'Task', hint: 'Plan something to do', go: () => router.replace({ pathname: '/task/[id]', params: { id: 'new' } }) },
+  { icon: 'habit', label: 'Habit', hint: 'Build a routine', go: () => router.replace({ pathname: '/habit/[id]', params: { id: 'new' } }) },
 ];
 
 /** On web there is no native formSheet, so mimic one: dimmed backdrop, sheet pinned to the bottom. */
@@ -58,8 +59,9 @@ export default function CreateSheet() {
           {tiles.map((it) => (
             <Press
               key={it.label}
+              aria-label={it.label}
               haptic="light"
-              onPress={() => router.back()}
+              onPress={it.go}
               style={{ width: '48%', flexGrow: 1, padding: 14, gap: 10, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: t.bg }}>
               <View style={{ width: 38, height: 38, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={it.icon} size={19} color={t.accent} />
@@ -73,8 +75,9 @@ export default function CreateSheet() {
             </Press>
           ))}
           <Press
+            aria-label="Quick capture"
             haptic="light"
-            onPress={() => router.back()}
+            onPress={() => router.replace('/capture')}
             style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: t.bg }}>
             <View style={{ width: 38, height: 38, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="inbox" size={19} color={t.accent} />
@@ -86,6 +89,20 @@ export default function CreateSheet() {
               </T>
             </View>
           </Press>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          {[
+            { label: 'Daily note', icon: 'daily' as const, go: () => router.replace({ pathname: '/note/[id]', params: { id: openDailyNote() } }) },
+            { label: 'Template', icon: 'grid' as const, go: () => router.replace('/templates') },
+            { label: 'Web link', icon: 'link' as const, go: () => router.replace({ pathname: '/capture', params: { mode: 'link' } }) },
+          ].map((x) => (
+            <Press key={x.label} aria-label={x.label} onPress={x.go} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: radius.pill, backgroundColor: t.bg }}>
+              <Icon name={x.icon} size={15} color={t.accent} />
+              <T kind="footnote" style={{ fontWeight: '600' }}>
+                {x.label}
+              </T>
+            </Press>
+          ))}
         </View>
       </View>
     </WebSheetFrame>

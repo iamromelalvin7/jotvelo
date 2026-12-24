@@ -12,24 +12,17 @@ import { setMood, toggleHabit, toggleTask } from '@/domain/actions';
 import { formatDate, greetingFor, todayLocal } from '@/domain/dates';
 import { currentStreak, weekCount } from '@/domain/habits';
 import { plain } from '@/domain/text';
-import type { HomeSection, Note, QuickAction, Task, Workspace } from '@/domain/types';
+import type { HomeSection, Note, Task, Workspace } from '@/domain/types';
 import { useWorkspace } from '@/storage/store';
 import { useTheme } from '@/theme/theme';
 import { radius, space } from '@/theme/tokens';
+
+import { QUICK_ACTIONS, runQuickAction } from '../quick-actions';
 
 import { DaySummary } from './day-summary';
 import { HeaderActions } from './header-actions';
 
 
-const quickMap: Record<QuickAction, { icon: IconName; label: string; href: string }> = {
-  note: { icon: 'note', label: 'Note', href: '/create' },
-  journal: { icon: 'journal', label: 'Journal', href: '/create' },
-  task: { icon: 'task', label: 'Task', href: '/create' },
-  voice: { icon: 'mic', label: 'Voice', href: '/create' },
-  daily: { icon: 'daily', label: 'Daily note', href: '/create' },
-  inbox: { icon: 'inbox', label: 'Inbox', href: '/create' },
-  habit: { icon: 'habit', label: 'Habit', href: '/habits' },
-};
 
 function latestNotes(w: Workspace): Note[] {
   const seen = new Set<string>();
@@ -104,13 +97,13 @@ export function TodayScreen() {
         <View style={{ gap: space.md }}>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {w.mobilePrefs.quick.map((q) => {
-              const m = quickMap[q];
+              const m = QUICK_ACTIONS[q];
               return (
                 <Press
                   key={q}
                   haptic="light"
-                  onPress={() => router.push(m.href as never)}
-                  accessibilityLabel={m.label}
+                  onPress={() => runQuickAction(q)}
+                  aria-label={m.label}
                   style={{ flex: 1, minHeight: 84, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: t.surface, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 }}>
                   <View style={{ width: 36, height: 36, borderRadius: 12, borderCurve: 'continuous', backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={m.icon} size={18} color={t.accent} />
@@ -137,7 +130,7 @@ export function TodayScreen() {
           )}
         </View>
 
-        {w.mobilePrefs.sections.map((s) => sections[s]())}
+        {w.mobilePrefs.sections.filter((s) => !w.mobilePrefs.hidden.includes(s)).map((s) => sections[s]())}
       </ScrollView>
     </View>
   );
@@ -153,7 +146,8 @@ function RecentNotes({ notes }: { notes: Note[] }) {
           {notes.map((n, i) => (
             <Press
               key={n.id}
-              onPress={() => router.navigate('/notes')}
+              aria-label={n.title || 'Untitled'}
+              onPress={() => router.push({ pathname: '/note/[id]', params: { id: n.id } })}
               style={{ flex: 1, minHeight: 148, padding: 14, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: i === 0 ? t.soft : t.surface, gap: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <T kind="caption" color="accent" style={{ fontWeight: '600' }}>
@@ -208,7 +202,7 @@ function TodayTasks({ tasks }: { tasks: Task[] }) {
             <Separator inset={56} />
           </View>
         ))}
-        <Press onPress={() => router.push('/create')} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 50 }}>
+        <Press aria-label="Add a task" onPress={() => router.push({ pathname: '/task/[id]', params: { id: 'new' } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 50 }}>
           <View style={{ width: 26, alignItems: 'center' }}>
             <Icon name="plus" size={17} color={t.accent} weight="semibold" />
           </View>
@@ -233,7 +227,7 @@ function Reflection({ mood, today }: { mood?: number; today: string }) {
         </T>
         <Press
           haptic="light"
-          onPress={() => router.push('/create')}
+          onPress={() => router.push({ pathname: '/entry/[id]', params: { id: 'new', template: 'prompt' } })}
           style={{ alignSelf: 'flex-start', marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.primary, borderRadius: radius.pill, paddingHorizontal: 18, height: 44 }}>
           <Icon name="journal" size={17} color={t.onPrimary} />
           <T kind="callout" color={t.onPrimary} style={{ fontWeight: '600' }}>
