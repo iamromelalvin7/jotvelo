@@ -32,7 +32,7 @@ export function Glass({
     <View
       style={[
         {
-          backgroundColor: tint ?? (dark ? 'rgba(29,43,69,0.62)' : 'rgba(255,255,255,0.66)'),
+          backgroundColor: tint ?? (dark ? 'rgba(29,43,69,0.84)' : 'rgba(255,255,255,0.86)'), // opaque enough to stay legible where backdrop blur is unsupported
           borderWidth: 0.5,
           borderColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.9)',
           boxShadow: dark ? '0 6px 20px rgba(0,0,0,0.35)' : '0 6px 22px rgba(20,33,61,0.10)',
